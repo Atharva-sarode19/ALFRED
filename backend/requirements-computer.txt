@@ -1,0 +1,11 @@
+# Optional: computer interaction (Phase 7). Only needed with COMPUTER_ENABLED=true.
+#   pip install -r requirements.txt -r requirements-computer.txt
+# Prebuilt wheels for Windows, macOS and Linux; nothing is compiled.
+
+# Browser provider (COMPUTER_PROVIDER=browser, the default). Afterwards run once:
+#   python -m playwright install chromium
+# (or set COMPUTER_BROWSER_CHANNEL=chrome / msedge to use a browser that is already installed)
+playwright>=1.49,<2
+
+# Desktop provider (COMPUTER_PROVIDER=desktop). Screenshots use Pillow, already in requirements.txt.
+pyautogui>=0.9.54,<1
