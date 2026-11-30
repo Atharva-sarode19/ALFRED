@@ -1,357 +1,268 @@
 # ALFRED
+### Adaptive Language Framework for Reasoning, Execution & Dialogue
 
-**Adaptive Language Framework for Reasoning, Execution & Dialogue**
+> Understand. Reason. Act.
 
-> "Your intelligent interface to the digital world."
+ALFRED is an agentic AI assistant that I'm building to go beyond a traditional chatbot. Instead of only generating responses, ALFRED is designed to understand requests, decide when tools are needed, execute actions, remember relevant information and handle tasks that involve multiple steps.
 
-An agentic AI assistant: understands a request, decides whether a tool is
-needed, makes a structured tool call through Google Gemini's function
-calling, checks permissions, executes the tool, observes the result, and
-either calls another tool or produces a final answer.
+The project started with the goal of building an AI assistant that could do more than answer questions. Over time, I have been adding different capabilities such as voice interaction, real-world tools, persistent memory, workflow execution and vision, while trying to keep everything connected through a single agent architecture.
 
-Phase 4 adds **persistent memory** in PostgreSQL: ALFRED remembers useful facts,
-preferences and ongoing tasks across conversations and restarts. See
-`docs/PHASE_4.md` for the full design; per-phase notes live in `docs/PHASE_*.md`.
-Phase 6 adds **vision**: attach photos, screenshots, scanned pages or diagrams and ask about them
-(`docs/PHASE_6.md`).
+ALFRED is an ongoing project, and I'm continuously working on improving its capabilities, reliability and overall experience.
 
-## Status
+---
 
-| Phase | Scope | Status |
-|---|---|---|
-| 1 | Core agent, Gemini abstraction, tool registry, calculator, datetime | ✅ done |
-| 2 | Voice (STT/TTS, voice UI) | ✅ done |
-| 3 | Real tools (web search, weather, notes, reminders, files) | ✅ done |
-| 4 | Memory (PostgreSQL, short/long-term, task memory), exact age maths, history-panel fix | ✅ done |
-| 5 | Agentic workflows (planning, dependencies, retries, approvals, persistence, workflow UI) | ✅ done (see `docs/PHASE_5.md`) |
-| 6 | Vision & multimodal (image input, screenshots, text extraction, documents, diagrams, visual workflow context) | ✅ done (see `docs/PHASE_6.md`) |
-| 7 | Advanced (computer use) | not started |
-| – | Mobile | not started |
-| 0.3.0 | Enlarged orb with drag-to-rotate, "Shall I go ahead, Sir?" | ✅ done |
+## What ALFRED Can Do
 
-## Architecture (Phases 1 to 4)
+- **Agentic Reasoning** — Understand user requests and decide how to approach them.
+- **Tool Calling** — Use registered tools when a task requires more than a direct response.
+- **Voice Interaction** — Interact through speech-to-text and text-to-speech.
+- **Persistent Memory** — Retain relevant information across conversations.
+- **Workflow Planning** — Break complex tasks into smaller steps and execute them.
+- **Workflow Management** — Track task dependencies, progress, failures and approvals.
+- **Vision & Multimodal Intelligence** — Work with images, screenshots and visual information.
+- **Activity Tracking** — View agent activities, tool execution and workflow progress.
+- **Permission Handling** — Include approval checkpoints for actions that require user confirmation.
 
-```text
-Mic (browser)                             POST /api/chat
-      |                                          |
-POST /api/voice/transcribe               AgentOrchestrator  --------------------+
-      |                                          |                              |
-STTProvider (abstract)                   LLMProvider (abstract)                |
-      |                                          |                              |
-WhisperSTTProvider (faster-whisper)      GeminiProvider ---> Google Gemini API  |
-                                                  |                              |
-                                          ToolRegistry  <------------------------+
-                                                  |
-                                          calculator / datetime / weather / notes / ...
-                                                  |
-                                          MemoryCoordinator ---> PostgreSQL
-                                          (retrieve before, store after each turn)
+---
 
-Alfred's reply
-      |
-POST /api/voice/synthesize
-      |
-TTSProvider (abstract)
-      |
-ElevenLabsTTSProvider (ElevenLabs SDK) ---> audio bytes ---> browser playback
+## How ALFRED Works
+
+ALFRED follows an agentic execution process rather than treating every request as a simple question-answer interaction.
+
+```mermaid
+flowchart TD
+    A[User Request] --> B[Input Processing]
+    B --> C[Agent Orchestrator]
+    C --> D[Context and Memory]
+    D --> E[LLM Reasoning]
+    E --> F{Tool or Workflow Required?}
+    F -->|No| G[Generate Response]
+    F -->|Yes| H[Tool Selection or Workflow Planning]
+    H --> I[Permission and Safety Checks]
+    I --> J[Tool Execution]
+    J --> K[Observe Results]
+    K --> L{More Steps Required?}
+    L -->|Yes| E
+    L -->|No| G
+    G --> M[Response or Voice Output]
 ```
 
-- `app/services/llm.py` — the `LLMProvider` abstraction the agent depends on.
-- `app/services/gemini.py` — the only file that imports the Gemini SDK.
-- `app/services/stt.py` / `whisper_stt.py` — `STTProvider` abstraction and the
-  local Whisper (`faster-whisper`) implementation.
-- `app/services/tts.py` / `elevenlabs_tts_provider.py` — `TTSProvider`
-  abstraction and the ElevenLabs implementation.
-- `app/agent/orchestrator.py` — the tool-calling loop, iteration bound,
-  permission checks, and safe execution trace.
-- `app/tools/` — `BaseTool`, `ToolRegistry`, and the calculator/datetime tools.
-- `app/api/chat.py` — `POST /api/chat`.
-- `app/api/voice.py` — `POST /api/voice/transcribe`, `POST /api/voice/synthesize`.
-- `frontend/` — the voice UI (see below).
-- Phase 3 (see `docs/PHASE_3.md`): `app/tools/{web_search,weather,notes,reminders,file_search,document_analyzer}.py`,
-  `app/database/sqlite_store.py`, `app/services/{documents,search,ddg_search}.py`,
-  `app/security/untrusted.py`, `app/api/{files,reminders,deps}.py`, and `POST /api/chat/confirm`.
+The agent can use the results of its actions to decide what to do next. For more complex tasks, the workflow engine handles task decomposition, dependencies and execution progress.
 
-- Phase 4 (see `docs/PHASE_4.md`): `app/memory/` (memory service, repository, task memory,
-  conversations, short-term window, retrieval, extraction, coordinator), `app/database/postgres.py`
-  and `migrator.py` with `app/database/migrations/`, `app/tools/{memory_tool,tasks_tool,date_math}.py`
-  and `app/api/memory.py`.
+---
 
-## Requirements
+## Architecture
 
-- Python 3.12 recommended (3.11 to 3.13 supported). Use a 64-bit python.org install; no C/C++ compiler or
-  Microsoft C++ Build Tools are needed, every dependency installs from a prebuilt wheel.
-- PostgreSQL 13+ (optional: without `DATABASE_URL` ALFRED runs exactly as in Phase 3, without memory)
-- Node.js 18+ (for the frontend)
-- A Gemini API key (https://ai.google.dev/)
-- A browser that supports `MediaRecorder` (all evergreen browsers do) for
-  the voice UI; a microphone
+ALFRED is built using a modular architecture so different components can be developed and improved without having to completely rewrite the system.
 
-## Setup
+| Component | Purpose |
+|---|---|
+| Agent Orchestrator | Coordinates the agent's reasoning, decisions and execution |
+| LLM Provider Layer | Connects ALFRED to the language model |
+| Tool Registry | Manages the tools available to the agent |
+| Permission Layer | Handles approval and execution permissions |
+| Memory System | Stores and retrieves relevant information |
+| Workflow Engine | Plans and manages multi-step tasks |
+| Vision System | Processes and analyses visual input |
+| Voice System | Handles speech input and output |
+| Activity Trace | Tracks agent actions and execution |
+| Frontend | Provides the interface for interacting with ALFRED |
 
-Windows (PowerShell), from the project root:
+---
+
+## Tech Stack
+
+### Backend
+- Python
+- FastAPI
+- Pydantic
+- AsyncIO
+
+### Frontend
+- React
+- TypeScript
+
+### AI & Machine Learning
+- Google Gemini API
+- LLM-based reasoning and tool calling
+- Faster-Whisper for speech recognition
+- Edge TTS for speech output
+- OCR and image analysis
+
+### Database & Storage
+- PostgreSQL
+- SQLite (used in specific components and development contexts)
+
+### Other Technologies
+- REST APIs
+- WebSockets
+- Git & GitHub
+
+---
+
+## Development Journey
+
+ALFRED is being developed in phases, with each release adding another layer of functionality to the system.
+
+### Phase 1 — Core Agent
+
+Built the foundation of ALFRED, including the FastAPI backend, LLM integration, tool registry, basic tools and the initial agent execution loop.
+
+### Phase 2 — Voice Interaction
+
+Added voice input and output, speech recognition, text-to-speech, microphone interaction and a frontend for interacting with ALFRED through voice.
+
+### Phase 3 — Real-World Tools
+
+Expanded ALFRED's tool capabilities so it could interact with tools and perform tasks beyond generating text responses.
+
+### Phase 4 — Persistent Memory
+
+Introduced persistent memory to allow ALFRED to retain relevant information and retrieve context across conversations.
+
+### Phase 5 — Agentic Workflow Engine
+
+Added multi-step task planning, task decomposition, dependency-based execution, workflow validation, progress tracking, retries, approval checkpoints and workflow persistence.
+
+### Phase 6 — Vision & Multimodal Intelligence
+
+Introduced visual input capabilities, including image analysis, OCR, screenshot understanding and the integration of visual information into the existing agent system.
+
+---
+
+## Project Releases
+
+| Version | Release | Description |
+|---|---|---|
+| v0.1.0 | Core AI Agent | Initial agent architecture and tool execution |
+| v0.2.0 | Voice Interaction | Speech recognition and voice output |
+| v0.3.0 | Real-World Tools | Expanded tool integration |
+| v0.4.0 | Persistent Memory | Memory across conversations |
+| v0.5.0 | Agentic Workflow | Multi-step planning and workflow execution |
+| v0.6.0 | Vision & Multimodal Intelligence | Image analysis and visual understanding |
+
+---
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Atharva-sarode19/ALFRED.git
+cd ALFRED
+```
+
+### 2. Set up the backend
+
+Navigate to the backend directory:
+
+```bash
+cd backend
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Activate it on Windows:
 
 ```powershell
-cd backend
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
+.venv\Scripts\Activate.ps1
+```
+
+Install the dependencies:
+
+```bash
 pip install -r requirements.txt
-Copy-Item ..\.env.example .env   # then fill in GEMINI_API_KEY and GEMINI_MODEL
-uvicorn app.main:app --reload --port 8000
 ```
 
-In a second terminal: `cd frontend; npm install; Copy-Item .env.example .env; npm run dev`.
+### 3. Configure environment variables
 
-macOS / Linux:
+Create a `.env` file using the project's environment configuration or `.env.example` as a reference.
+
+Add the required API keys and configuration values for the services you want to use.
+
+**Never commit your API keys or secrets to GitHub.**
+
+### 4. Run the backend
+
+Use the backend's configured entry point to start the FastAPI application.
+
+If the entry point is `main.py`:
 
 ```bash
-cd alfred/backend
-python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-
-cp ../.env.example .env   # then fill in GEMINI_API_KEY and GEMINI_MODEL
+uvicorn main:app --reload
 ```
 
-Always create the virtual environment with the Python version above (`py -3.12` picks it explicitly on
-Windows). ALFRED refuses to start on Python older than 3.11 and says so.
+### 5. Run the frontend
 
-### Voice dependency pins (faster-whisper / PyAV)
-
-`requirements.txt` pins `faster-whisper>=1.1,<2` and `av>=15.1,<19`. faster-whisper only declares `av>=11`,
-but it calls `av.open(..., metadata_errors="ignore")`, which PyAV 19 removed, so an unconstrained install picks
-PyAV 19 and transcription fails with `TypeError: open() got an unexpected keyword argument 'metadata_errors'`.
-PyAV 15.1 and newer publish prebuilt wheels for Python 3.10 to 3.14 (Windows, macOS, Linux). If you already hit
-the error, run `pip install -r requirements.txt` again inside the venv: that replaces PyAV 19 with 18.x. The
-backend also checks the installed PyAV before loading Whisper and returns this same advice instead of a traceback.
-
-`.env` must set at least:
-
-```env
-GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-2.0-flash   # or whichever current Gemini model you have access to
-```
-
-Persistent memory needs a PostgreSQL database (setup below):
-
-```env
-DATABASE_URL=postgresql://alfred:your_password@localhost:5432/alfred
-```
-
-Whisper tuning uses sensible defaults. Speech synthesis requires an ElevenLabs API key and voice ID:
-
-```env
-WHISPER_MODEL_SIZE=base          # tiny | base | small | medium | large-v3
-WHISPER_COMPUTE_TYPE=int8        # int8 (CPU) | float16 (GPU) | float32
-WHISPER_LANGUAGE=en              # ISO-639-1 code; blank enables auto-detect (less reliable on short clips)
-WHISPER_INITIAL_PROMPT=The user's name is Atharva. This is a conversation with an AI assistant called ALFRED.
-ELEVENLABS_API_KEY=your_key_here
-ELEVENLABS_VOICE_ID=your_voice_id_here
-```
-
-## PostgreSQL setup (Phase 4)
+Navigate to the frontend directory, install dependencies and start the development server using the scripts configured in `package.json`.
 
 ```bash
-# create a role and database (adjust the password)
-psql -U postgres -c "CREATE ROLE alfred LOGIN PASSWORD 'your_password';"
-psql -U postgres -c "CREATE DATABASE alfred OWNER alfred;"
-
-# put DATABASE_URL in backend/.env, then create the tables
-cd alfred/backend
-python -m app.database.migrator            # apply pending migrations
-python -m app.database.migrator --status   # show applied / pending
-```
-
-The backend also applies pending migrations on startup (`DB_AUTO_MIGRATE=true`). If PostgreSQL is
-unreachable ALFRED still starts and answers; it just works without memory until the database is back.
-
-## Run the backend
-
-```bash
-cd alfred/backend
-uvicorn app.main:app --reload --port 8000
-```
-
-Memory endpoints (`/api/memory`, `/api/tasks`, `/api/conversations`) are listed in `docs/PHASE_4.md`;
-check the database with `curl http://localhost:8000/api/memory/status`.
-
-Then:
-
-```bash
-curl http://localhost:8000/api/health
-
-curl http://localhost:8000/api/tools
-
-curl -X POST http://localhost:8000/api/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "What is 17% of 84000?"}'
-
-curl -X POST http://localhost:8000/api/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "What time is it in Tokyo?"}'
-
-# Phase 2: voice endpoints
-curl -X POST http://localhost:8000/api/voice/transcribe \
-  -F "audio=@/path/to/a/short/recording.wav"
-
-curl -X POST http://localhost:8000/api/voice/synthesize \
-  -H "Content-Type: application/json" \
-  -d '{"text": "Good evening."}' --output reply.mp3
-```
-
-The first call to `/api/voice/transcribe` will download the Whisper model
-(size set by `WHISPER_MODEL_SIZE`) the first time it runs — expect a pause
-on that first request.
-
-## Run the frontend
-
-```bash
-cd alfred/frontend
 npm install
-cp .env.example .env    # defaults to http://localhost:8000, edit if needed
 npm run dev
 ```
 
-Open the printed local URL (default `http://localhost:3000`). With the
-backend running on port 8000, you should be able to:
+> Setup commands and configuration may change as the project continues to evolve. Refer to the latest project files if a command differs from your current version.
 
-1. Press the dial to start recording (your browser will ask for
-   microphone permission the first time).
-2. Press it again to stop — ALFRED transcribes what you said, adds it to
-   the ledger, sends it to the agent, and speaks the reply back.
-3. Expand "Agent activity" at the bottom to see the safe status trace
-   (tool selected, tool result, etc. — never the model's private reasoning).
-4. Use the text field at the bottom instead of the mic at any time.
+---
 
-### Orb controls (0.3.0)
+## Current Limitations
 
-| Input | Action |
-|---|---|
-| Mouse / trackpad | Click the orb = talk, drag the orb = rotate it (automatic spin pauses while you hold it), wheel = resize |
-| Keyboard | Arrows rotate, `+` / `-` resize, `P` pause, `0` reset, `Esc` cancel (stops listening, speaking or waiting; declines a pending action) |
+ALFRED is still actively under development. While it currently supports several agentic capabilities, there are areas that need further improvement.
 
-When an action needs approval, ALFRED says "Shall I go ahead, Sir?" and listens
-for "yes", "go ahead", "no", "cancel" and similar. Cancelling is always possible; nothing but your spoken or clicked answer approves.
+- Workflow execution is not always reliable for complex tasks.
+- Tool execution depends on the availability and limitations of the tools and APIs being used.
+- Memory retrieval and relevance can be improved.
+- Visual interpretation and OCR may not always be accurate.
+- Some actions require user approval and are not fully autonomous.
+- Computer interaction and advanced automation are not yet fully implemented.
 
-## Workflows (Phase 5)
+The goal isn't to claim that ALFRED can do everything, but to keep improving it as I work on more advanced agentic systems.
 
-Complex requests ("research three frameworks, compare them and summarise") run as structured workflows:
-the model plans a dependency graph of tasks, the engine validates it, runs each task through the existing
-agent loop and tool registry, tracks every state change in PostgreSQL, retries transient failures within a
-limit, blocks tasks whose prerequisites failed, and pauses at any action that needs approval. Ask in chat
-(the agent uses the `workflow` tool) or `POST /api/workflows`. Progress, approvals, cancel/continue and an
-execution trace appear at the top of the Activity panel. Details, API and limits: `docs/PHASE_5.md`.
+---
 
-## Vision (Phase 6)
+## Roadmap
 
-Open **Type** and use the image button beside the text field (or paste a screenshot, or drop an image onto the
-field). Thumbnails appear above the field; remove one with its x, click one to view it larger. Send with a question
-("What does this error mean?", "Extract the text", "Explain this diagram") or with no text at all for a description.
-Follow-up questions, typed or spoken, can still see the image for `IMAGE_RETENTION_MINUTES`. A workflow started from
-a message with images gets a written description of them as its first, already completed task.
+- [x] Core Agent
+- [x] Voice Interaction
+- [x] Real-World Tools
+- [x] Persistent Memory
+- [x] Agentic Workflow Engine
+- [x] Vision & Multimodal Intelligence
+- [ ] Computer Interaction & Automation
+- [ ] Proactive Intelligence
+- [ ] Advanced Integrations
+- [ ] Further improvements to reasoning, memory and workflow reliability
 
-PNG, JPEG, WebP and GIF are accepted. Images are validated by content, re-encoded without metadata (EXIF, GPS) and
-kept in server memory only, never stored on disk or in a database. Text inside an image is treated as data, never as instructions: while
-images are in view every action that changes something asks first, and a message with images can never approve a
-pending action. API (`POST /api/images`, `image_ids` on `/api/chat` and `/api/workflows`), security model and limits:
-`docs/PHASE_6.md`.
+---
 
-## Tools (Phase 3)
+## Why I Built ALFRED
 
-| Tool | What it does | Permission |
-|---|---|---|
-| `calculator` | Safe arithmetic (AST parser, never `eval`) | LOW |
-| `datetime` | Current time, timezone conversion, date math, exact age and next birthday (`age`) | LOW |
-| `web_search` | Web search via DuckDuckGo (`ddgs`): titles, URLs, snippets | LOW |
-| `weather` | Current conditions and forecast via Open-Meteo (no key) | LOW |
-| `notes` | create / get / search / delete | get, search LOW; create MEDIUM; delete HIGH |
-| `reminders` | create / list / delete (stored in UTC, shown in your timezone) | list LOW; create, delete MEDIUM |
-| `file_search` | Find uploaded documents by name and content (SQLite FTS5) | LOW |
-| `memory` | save / search / list / forget long-term memories (Phase 4, needs PostgreSQL) | forget HIGH; others LOW |
-| `tasks` | create / update / add_note / get / list / search / delete tracked tasks (Phase 4) | delete HIGH; others LOW |
-| `document_analyzer` | Read an uploaded PDF/DOCX/TXT in pages, or fetch passages for a topic | LOW |
-| `workflow` | start / status / result / resume / cancel a multi-step workflow (Phase 5); no approve action exists | LOW (each task's own tools keep their permissions) |
+I wanted to understand how an AI agent actually works beyond simply sending a prompt to an LLM and receiving a response.
 
-Permissions are checked per action. HIGH actions always ask first; MEDIUM
-actions ask unless `REQUIRE_MEDIUM_CONFIRMATION=false`. When the agent needs a
-yes or no it pauses, the UI shows the exact call, and `POST /api/chat/confirm`
-runs (or declines) that stored call. The client cannot pre-approve anything.
+Building ALFRED has been an ongoing learning experience involving APIs, backend development, frontend development, databases, tool calling, memory systems, workflow orchestration, voice processing and multimodal AI.
 
-Documents: upload from the Workspace panel in the history sheet, or
-`POST /api/files/upload` (PDF, DOCX, TXT). Remove one with the small x beside it in the Workspace panel, or
-`DELETE /api/files/{id}` (deletes the stored file, its text and its search index). Then ask, for example, "summarize the
-file I just uploaded". Scanned or image-only PDFs have no text layer and are rejected.
+Each phase has introduced new problems to solve, and the project is still evolving as I explore more areas of agentic AI.
 
-Set `DEFAULT_TIMEZONE` (for example `Asia/Kolkata`) so "tomorrow at 9am" means your 9am.
+---
 
-Known limits: `web_search` returns snippets only (no page fetching yet); the
-DuckDuckGo backend is an unofficial scraper that can be rate-limited
-(`SearchProvider` is the seam for swapping in another engine); reminders are
-stored and listed but nothing notifies you when one comes due; there is no
-authentication yet, so keep the server on localhost.
+## Contributing
 
-## Tests
+ALFRED is currently a personal development project. Suggestions, feedback and ideas are welcome.
 
-Agent, tool and voice-route tests mock their providers: no Gemini key, Whisper download or network
-access needed. The PostgreSQL tests run when `TEST_DATABASE_URL` points at a **disposable** database
-(its ALFRED tables are emptied for every test) and are skipped otherwise.
+---
 
-```bash
-cd alfred/backend
-pytest                                   # everything that needs no database
-TEST_DATABASE_URL=postgresql://alfred:your_password@localhost:5432/alfred_test pytest   # plus PostgreSQL tests
+## License
 
-cd ../frontend
-npm test          # orb controller and drag, silence detector, audio level, activity, workflow and vision helpers (Node 22+)
-```
+See the repository for licensing information.
 
-## Environment variables
+---
 
-See `.env.example` at the repo root. `GEMINI_API_KEY` and `GEMINI_MODEL`
-are required; `MAX_AGENT_ITERATIONS` bounds tool-call loops (default 8);
-`WHISPER_MODEL_SIZE`/`WHISPER_COMPUTE_TYPE`/`WHISPER_LANGUAGE`/`WHISPER_INITIAL_PROMPT` tune
-transcription; `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` configure speech synthesis;
-`DEFAULT_TIMEZONE`, `REQUIRE_MEDIUM_CONFIRMATION`, `ALFRED_DATA_DIR`, `MAX_UPLOAD_MB` and
-`SEARCH_MAX_RESULTS` configure the Phase 3 tools. `DATABASE_URL` (or `POSTGRES_*`), `MEMORY_*`,
-`DB_*` and `MAX_CONTEXT_*` configure Phase 4 memory; each is documented in `.env.example`.
-`MAX_WORKFLOW_TASKS`, `MAX_TASK_RETRIES`, `WORKFLOW_EXECUTION_TIMEOUT`, `WORKFLOW_CONCURRENCY`,
-`WORKFLOW_RETRY_DELAY_SECONDS` and `WORKFLOW_TOOL_WAIT_SECONDS` configure Phase 5 workflows.
-`MAX_IMAGE_UPLOAD_MB`, `MAX_IMAGES_PER_MESSAGE`, `IMAGE_MAX_DIMENSION` and `IMAGE_RETENTION_MINUTES` configure
-Phase 6 image input.
+**ALFRED**
 
-## Frontend design notes
+*Adaptive Language Framework for Reasoning, Execution & Dialogue*
 
-The voice UI is monochrome: near-black surfaces, a single neutral accent and one desaturated
-red-grey reserved for errors (see `frontend/src/styles/tokens.css`). The centre of the screen is a
-wireframe orb (orbital rings and a particle cluster) that you can drag to rotate; the conversation
-history, text input, workspace and agent-activity trace live in a bottom sheet opened with the
-History button. The sheet closes with its X button, the Hide history button, a click outside it, or Esc.
-
-## Security notes (Phase 1 to 4)
-
-- The calculator never uses `eval()` — it walks a restricted AST and only
-  allows numeric literals, a fixed operator whitelist, and a handful of
-  safe math functions.
-- Only tools registered in `ToolRegistry` can ever execute (allowlisting);
-  unknown tool names returned by the model are rejected before anything runs.
-- Tool arguments are validated against a Pydantic schema before execution;
-  invalid arguments never reach a tool's `execute()`.
-- The Gemini API key is read from the environment only, never hard-coded,
-  never sent to the frontend.
-- `docs/SECURITY.md` will expand as later phases add real network/file/
-  messaging tools with MEDIUM/HIGH permission levels.
-- Web results and document text are wrapped in untrusted-content markers
-  before the model sees them, and the system prompt tells the model to treat
-  them as data, never instructions. This reduces prompt-injection risk; it
-  cannot eliminate it, which is why side-effecting tools ask for confirmation.
-- Confirmations are server-side state, not a client flag (the old
-  `auto_approve_confirmations` request field was removed).
-- Memory is written only from the user's own words (never tool output, web content or documents),
-  secrets such as passwords, API keys and card numbers are never extracted, and database credentials
-  come from the environment only.
-- Uploads are validated by size, extension and content signature, stored under
-  generated names, and DOCX files containing XML DTDs are rejected.
-- Images (Phase 6) are validated by content signature and a full decode restricted to four formats, checked
-  against decompression bombs, re-encoded without metadata and held in memory only. Text inside images is
-  untrusted: images cannot approve an action, and while they are in view every action above LOW asks first.
+> Understand. Reason. Act.
