@@ -1,0 +1,167 @@
+.text-composer {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: calc(var(--alfred-space-3) + 52px + var(--alfred-space-2) + env(safe-area-inset-bottom, 0px));
+  width: min(520px, calc(100% - 2 * var(--alfred-space-3)));
+  display: flex;
+  gap: var(--alfred-space-2);
+  padding: var(--alfred-space-2);
+  background: var(--alfred-surface);
+  border: 1px solid var(--alfred-hairline);
+  border-radius: var(--alfred-radius-md);
+  opacity: 0;
+  transform: translate(-50%, 8px);
+  visibility: hidden;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s linear 0.2s;
+}
+.text-composer--open {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  visibility: visible;
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s;
+}
+
+.text-composer input {
+  flex: 1;
+  min-width: 0;
+  background: var(--alfred-surface-raised);
+  border: 1px solid var(--alfred-hairline);
+  border-radius: var(--alfred-radius-sm);
+  padding: var(--alfred-space-2) var(--alfred-space-3);
+  color: var(--alfred-ink);
+  font-family: var(--alfred-font-ui);
+  font-size: 16px; /* avoids iOS zoom-on-focus */
+}
+.text-composer input:focus {
+  outline: none;
+  border-color: var(--alfred-ink-faint);
+}
+
+.text-composer button {
+  background: none;
+  border: 1px solid var(--alfred-ink-faint);
+  color: var(--alfred-ink);
+  border-radius: var(--alfred-radius-sm);
+  padding: var(--alfred-space-2) var(--alfred-space-3);
+  cursor: pointer;
+  transition: background-color 0.2s ease, opacity 0.2s ease;
+}
+.text-composer button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+}
+.text-composer button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* ---- Phase 6: image attachments ---------------------------------------------------------
+   The row may wrap so thumbnails and messages sit on their own line above the input; with no
+   attachments the input line is laid out exactly as before. */
+.text-composer {
+  flex-wrap: wrap;
+}
+.text-composer--drop {
+  border-color: var(--alfred-ink-faint);
+}
+
+.text-composer .text-composer__attach {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  padding: 0;
+  border-color: var(--alfred-hairline);
+  color: var(--alfred-ink-muted);
+}
+.text-composer .text-composer__attach:hover:not(:disabled) {
+  color: var(--alfred-ink);
+  border-color: var(--alfred-ink-faint);
+}
+
+.text-composer__images {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--alfred-space-2);
+  margin: 0;
+  padding: 2px 0 0;
+  list-style: none;
+}
+.text-composer__image {
+  position: relative;
+  width: 48px;
+  height: 48px;
+}
+.text-composer .text-composer__thumb {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: var(--alfred-surface-raised);
+  border: 1px solid var(--alfred-hairline);
+  border-radius: var(--alfred-radius-sm);
+  cursor: zoom-in;
+}
+.text-composer .text-composer__thumb:hover:not(:disabled) {
+  background: var(--alfred-surface-raised);
+  border-color: var(--alfred-ink-faint);
+}
+.text-composer__thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.text-composer__image--uploading .text-composer__thumb img {
+  opacity: 0.35;
+}
+.text-composer__image--uploading::after {
+  content: "…";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--alfred-ink);
+  pointer-events: none;
+}
+.text-composer .text-composer__remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: var(--alfred-surface);
+  border: 1px solid var(--alfred-hairline);
+  border-radius: 50%;
+  color: var(--alfred-ink-muted);
+}
+.text-composer .text-composer__remove:hover:not(:disabled) {
+  background: var(--alfred-surface-raised);
+  border-color: var(--alfred-ink-faint);
+  color: var(--alfred-ink);
+}
+
+.text-composer__error {
+  flex: 1 0 100%;
+  margin: 0;
+  font-size: 11px;
+  color: var(--alfred-error);
+}
+
+@media (pointer: coarse) {
+  .text-composer .text-composer__attach {
+    width: 44px;
+  }
+  .text-composer .text-composer__remove {
+    top: -9px;
+    right: -9px;
+    width: 26px;
+    height: 26px;
+  }
+}

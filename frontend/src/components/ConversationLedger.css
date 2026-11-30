@@ -1,0 +1,100 @@
+.ledger {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--alfred-space-3);
+  overflow-y: auto;
+  max-height: 100%;
+}
+
+.ledger--empty {
+  color: var(--alfred-ink-faint);
+  font-size: 0.9rem;
+  max-width: var(--alfred-max-line);
+}
+
+.ledger__entry {
+  display: grid;
+  grid-template-columns: 2.4em 1fr;
+  gap: var(--alfred-space-2);
+}
+
+.ledger__index {
+  font-family: var(--alfred-font-ui);
+  font-size: 0.72rem;
+  color: var(--alfred-ink-faint);
+  padding-top: 3px;
+}
+
+.ledger__body {
+  border-left: 1px solid var(--alfred-hairline);
+  padding-left: var(--alfred-space-2);
+}
+
+.ledger__role {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--alfred-brass);
+}
+
+.ledger__entry--alfred .ledger__role {
+  color: var(--alfred-verdigris);
+}
+
+.ledger__entry--system .ledger__role {
+  color: var(--alfred-error);
+}
+
+.ledger__text {
+  margin: 2px 0 0;
+  max-width: var(--alfred-max-line);
+  line-height: 1.5;
+}
+
+.ledger__text > :first-child {
+  margin-top: 0;
+}
+
+.ledger__text > :last-child {
+  margin-bottom: 0;
+}
+
+.ledger__text ul,
+.ledger__text ol {
+  padding-left: 1.4em;
+}
+
+.ledger__text pre {
+  overflow-x: auto;
+  padding: var(--alfred-space-2);
+  background: var(--alfred-surface);
+}
+
+/* Phase 6: images the user attached to a message. */
+.ledger__images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--alfred-space-1);
+  margin: 4px 0;
+}
+.ledger__image {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  overflow: hidden;
+  background: var(--alfred-surface-raised);
+  border: 1px solid var(--alfred-hairline);
+  border-radius: var(--alfred-radius-sm);
+  cursor: zoom-in;
+}
+.ledger__image:hover {
+  border-color: var(--alfred-ink-faint);
+}
+.ledger__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
