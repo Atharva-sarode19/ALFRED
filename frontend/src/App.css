@@ -1,0 +1,285 @@
+.app-shell {
+  grid-template-columns: minmax(0, 1fr); /* keeps the single column at the container width so centred items stay centred */
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell__header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--alfred-space-4) + env(safe-area-inset-top, 0px)) var(--alfred-space-4) var(--alfred-space-3);
+  font-size: 13px;
+  letter-spacing: 0.14em;
+}
+
+.app-shell__brand {
+  margin: 0;
+  color: var(--alfred-ink);
+}
+.app-shell__brand span {
+  color: var(--alfred-ink-faint);
+}
+.app-shell__sections{display:flex;align-items:center;justify-content:center;gap:4px}.app-shell__sections button{position:relative;padding:6px 10px;border:1px solid transparent;border-radius:999px;background:transparent;color:#929496;font:500 10px/14px ui-monospace,monospace;cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease}.app-shell__sections button:hover,.app-shell__sections button:focus-visible{border-color:var(--alfred-hairline);background:#141414;color:var(--alfred-ink)}.app-shell__sections button:focus-visible{outline:1px solid white;outline-offset:2px}.app-shell__sections button span{position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:#e5e2e1}
+
+.app-shell__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--alfred-space-3);
+}
+
+.app-shell__clock {
+  margin: 0;
+  color: var(--alfred-ink-faint);
+  font-size: 12px;
+}
+
+.app-shell__stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--alfred-space-2);
+  padding: 0 var(--alfred-space-4);
+  min-height: 0;
+}
+
+.app-shell__state-label {
+  margin: var(--alfred-space-3) 0 0;
+  font-size: 14px;
+  letter-spacing: 0.3em;
+  color: var(--alfred-ink);
+}
+
+.app-shell__sub-label {
+  margin: 0;
+  font-size: 11px;
+  color: var(--alfred-ink-faint);
+  text-align: center;
+  min-height: 14px;
+}
+
+.app-shell__sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 60%;
+  background: var(--alfred-surface);
+  border-top: 1px solid var(--alfred-hairline);
+  border-radius: 16px 16px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--alfred-space-2);
+  overflow: hidden; /* every child shrinks or scrolls inside; nothing spills over the control bar */
+  padding: var(--alfred-space-2) var(--alfred-space-4) calc(var(--alfred-space-3) + env(safe-area-inset-bottom, 0px));
+  /* room for the control bar, which floats over the sheet's bottom edge */
+  padding-bottom: calc(var(--alfred-space-3) + 64px + env(safe-area-inset-bottom, 0px));
+  z-index: 3;
+  transform: translateY(100%);
+  visibility: hidden; /* a closed sheet is not focusable */
+  transition: transform 0.28s ease, visibility 0s linear 0.28s;
+}
+.app-shell__sheet--open {
+  transform: translateY(0);
+  visibility: visible;
+  transition: transform 0.28s ease, visibility 0s;
+}
+
+.app-shell__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: rgba(0, 0, 0, 0.45);
+}
+.app-shell__top-panel-host{position:absolute;z-index:4;top:var(--section-top,76px);left:clamp(10px,calc(var(--section-left,720px) - 460px),calc(100% - 930px));width:min(920px,calc(100% - 20px));height:min(600px,calc(100% - var(--section-top,76px) - 120px));pointer-events:none}
+.app-shell__top-panel-host>.workspace--panel,.app-shell__top-panel-host>.proactive--panel,.app-shell__top-panel-host>.notifications-panel{position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0;transform:translateY(-8px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
+.app-shell__top-panel-host>.workspace--open,.app-shell__top-panel-host>.proactive--open,.app-shell__top-panel-host>.notifications-panel--open{transform:translateY(0);opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,visibility 0s}
+
+/* Same header as the Activity panel: a quiet uppercase title and a small ghost close button. */
+.app-shell__sheet-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 var(--alfred-space-1);
+}
+.app-shell__sheet-head h2 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--alfred-ink-muted);
+}
+.app-shell__sheet-close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  background: none;
+  border: none;
+  border-radius: var(--alfred-radius-sm);
+  color: var(--alfred-ink-faint);
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+.app-shell__sheet-close:hover {
+  color: var(--alfred-ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+/* The conversation keeps a usable minimum; the ledger inside it does the scrolling. */
+.app-shell__sheet-scroll {
+  flex: 1 1 0;
+  min-height: 120px;
+  overflow: hidden;
+}
+.app-shell__sheet-extras {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 45%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--alfred-hairline) transparent;
+}
+/* Inside the shared scroll area the sections do not need their own height caps. */
+.app-shell__sheet-extras .proactive__body,
+.app-shell__sheet-extras .notify-settings__body {
+  max-height: none;
+  overflow: visible;
+}
+@media (max-height: 640px) {
+  .app-shell__sheet {
+    height: 78%;
+  }
+}
+@media (pointer: coarse) {
+  .app-shell__sheet-close {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media(max-width:950px){.app-shell__top-panel-host{left:10px}}
+@media(max-width:680px){.app-shell__header{flex-wrap:wrap;gap:6px 12px;padding-left:12px;padding-right:12px}.app-shell__sections{order:3;width:100%;justify-content:center}.app-shell__sections button{padding:6px 9px}.app-shell__meta{margin-left:auto}.app-shell__top-panel-host{height:calc(100% - var(--section-top,96px) - 145px)}}
+
+.confirm-card,
+.error-banner {
+  border: 1px solid var(--alfred-hairline);
+  background: var(--alfred-surface);
+  border-radius: var(--alfred-radius-md);
+  padding: var(--alfred-space-3);
+  font-size: 0.9rem;
+  max-width: 360px;
+}
+
+.error-banner {
+  border-color: var(--alfred-error);
+}
+
+.confirm-card__actions {
+  display: flex;
+  gap: var(--alfred-space-2);
+  margin-top: var(--alfred-space-2);
+}
+
+.confirm-card__actions button,
+.error-banner button {
+  background: var(--alfred-surface-raised);
+  border: 1px solid var(--alfred-hairline);
+  border-radius: var(--alfred-radius-sm);
+  padding: var(--alfred-space-1) var(--alfred-space-3);
+  cursor: pointer;
+}
+
+.confirm-card__actions button:first-child {
+  border-color: var(--alfred-ink);
+  color: var(--alfred-ink);
+}
+
+.confirm-card__summary {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--alfred-ink-muted);
+  overflow-wrap: anywhere;
+  max-height: 6em;
+  overflow-y: auto;
+}
+.confirm-card__question {
+  margin: var(--alfred-space-1) 0 0;
+  color: var(--alfred-ink);
+}
+
+/* While a workflow preview is on screen the orb gives up some height so the preview ends above the
+   control bar. Only the size variable changes; the orb itself is untouched. */
+.app-shell--workflow .orbital-core {
+  --orb-size: max(160px, min(78vmin, 720px, calc(100vh - 430px)));
+  --orb-size: max(160px, min(78vmin, 720px, calc(100dvh - 430px)));
+}
+.app-shell--workflow .app-shell__stage {
+  justify-content: flex-start;
+  overflow-y: auto; /* very short screens scroll the stage instead of sliding under the bar */
+  padding-bottom: var(--alfred-space-3);
+}
+.app-shell--workflow .app-shell__stage > :first-child {
+  margin-top: auto;
+}
+.app-shell--workflow .app-shell__stage > :last-child {
+  margin-bottom: auto;
+}
+@media (max-height: 560px) {
+  .app-shell--workflow .orbital-core {
+    --orb-size: 90px;
+  }
+  .app-shell--workflow .app-shell__sub-label {
+    display: none;
+  }
+}
+
+/* While a confirmation or error card is on screen the orb gives up some height, so the card
+   always ends above the floating control bar instead of running underneath it. */
+.app-shell--prompt .orbital-core {
+  --orb-size: max(120px, min(78vmin, 720px, calc(100vh - 460px)));
+  --orb-size: max(120px, min(78vmin, 720px, calc(100dvh - 460px)));
+}
+.app-shell--prompt .app-shell__stage {
+  padding-bottom: var(--alfred-space-3);
+}
+.confirm-card,
+.error-banner {
+  width: min(360px, 100%);
+  flex: none;
+}
+.app-shell--prompt .app-shell__stage {
+  justify-content: flex-start;
+  overflow-y: auto; /* very short screens scroll the stage instead of sliding under the bar */
+}
+.app-shell--prompt .app-shell__stage > :first-child {
+  margin-top: auto;
+}
+.app-shell--prompt .app-shell__stage > :last-child {
+  margin-bottom: auto;
+}
+
+@media (max-height: 560px) {
+  .app-shell--prompt .orbital-core {
+    --orb-size: 90px;
+  }
+  .app-shell--prompt .app-shell__sub-label {
+    display: none;
+  }
+  .app-shell--prompt .confirm-card__summary {
+    max-height: 3em;
+  }
+  .app-shell--prompt .confirm-card,
+  .app-shell--prompt .error-banner {
+    padding: var(--alfred-space-2) var(--alfred-space-3);
+  }
+}

@@ -1,0 +1,133 @@
+/* In-app notification toasts: top right under the header, away from the control bar, the Activity panel, the
+   History sheet and the confirmation prompt (all centred or at the bottom). Same type scale as the Activity notes. */
+.toasts {
+  position: absolute;
+  z-index: 6; /* above panels and the control bar, but it only covers the header corner */
+  top: calc(var(--alfred-space-5) + var(--alfred-space-4) + env(safe-area-inset-top, 0px));
+  right: var(--alfred-space-4);
+  width: min(340px, calc(100% - 2 * var(--alfred-space-3)));
+  max-height: 40%;
+  overflow: hidden;
+  pointer-events: none; /* only the toasts themselves take clicks */
+}
+.toasts__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--alfred-space-2);
+}
+.toasts__more {
+  margin: var(--alfred-space-1) 0 0;
+  text-align: right;
+  font-size: 10px;
+  color: var(--alfred-ink-faint);
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  gap: var(--alfred-space-2);
+  padding: var(--alfred-space-2) var(--alfred-space-2) var(--alfred-space-2) var(--alfred-space-3);
+  background: var(--alfred-surface-raised);
+  border: 1px solid var(--alfred-hairline);
+  border-radius: var(--alfred-radius-md);
+  font-size: 12px;
+  color: var(--alfred-ink-muted);
+  animation: toast-in 0.16s ease-out;
+}
+.toast--fail {
+  border-color: var(--alfred-error);
+}
+.toast--wait {
+  border-color: var(--alfred-ink-faint);
+}
+.toast__mark {
+  flex: none;
+  width: 1.2em;
+  text-align: center;
+}
+.toast--fail .toast__mark {
+  color: var(--alfred-error);
+}
+.toast__body {
+  flex: 1;
+  min-width: 0;
+}
+.toast__label {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--alfred-ink-faint);
+}
+.toast__title {
+  margin: 2px 0 0;
+  color: var(--alfred-ink);
+  word-break: break-word;
+}
+.toast__text {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--alfred-ink-muted);
+  word-break: break-word;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.toast__actions {
+  margin-top: 4px;
+}
+.toast__actions button {
+  background: none;
+  border: 1px solid var(--alfred-hairline);
+  border-radius: var(--alfred-radius-sm);
+  padding: 1px var(--alfred-space-2);
+  font-size: 10px;
+  color: var(--alfred-ink-muted);
+  cursor: pointer;
+}
+.toast__actions button:hover {
+  color: var(--alfred-ink);
+  border-color: var(--alfred-ink-faint);
+}
+.toast__close {
+  flex: none;
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: none;
+  border: none;
+  border-radius: var(--alfred-radius-sm);
+  color: var(--alfred-ink-faint);
+  cursor: pointer;
+}
+.toast__close:hover {
+  color: var(--alfred-ink);
+}
+@media (pointer: coarse) {
+  .toast__close {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Narrow screens: full width under the header. */
+@media (max-width: 520px) {
+  .toasts {
+    left: var(--alfred-space-3);
+    right: var(--alfred-space-3);
+    width: auto;
+    top: calc(var(--alfred-space-5) + var(--alfred-space-3) + env(safe-area-inset-top, 0px));
+  }
+}

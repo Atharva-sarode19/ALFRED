@@ -1,0 +1,306 @@
+.ledger {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--alfred-space-1);
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--alfred-hairline) transparent;
+}
+
+/* The panel fills the History's conversation area: a fixed header, then the messages scrolling beneath it. */
+.ledger-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.ledger-panel--empty {
+  justify-content: center;
+}
+.ledger--empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--alfred-space-1);
+  min-height: 96px;
+  max-width: var(--alfred-max-line);
+}
+.ledger__empty-glyph {
+  color: var(--alfred-ink-faint);
+  margin-bottom: var(--alfred-space-1);
+}
+
+/* Title, size and start of the conversation: what it is about, then quiet facts. */
+.ledger__summary {
+  flex: none;
+  padding-bottom: var(--alfred-space-2);
+  border-bottom: 1px solid var(--alfred-hairline);
+}
+.ledger__title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--alfred-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ledger__subtitle {
+  margin: 2px 0 0;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  color: var(--alfred-ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.ledger__empty-title {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--alfred-ink-muted);
+}
+.ledger__empty-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--alfred-ink-faint);
+}
+
+/* A quiet day heading that stays at the top while that day's messages scroll under it. */
+.ledger__day {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: var(--alfred-space-2) 0 var(--alfred-space-1);
+  background: var(--alfred-surface);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--alfred-ink-faint);
+}
+.ledger__day span {
+  display: block;
+  padding-bottom: var(--alfred-space-1);
+  border-bottom: 1px solid var(--alfred-hairline);
+}
+
+.ledger__entry {
+  display: grid;
+  grid-template-columns: 2.4em 1fr;
+  gap: var(--alfred-space-2);
+  padding: var(--alfred-space-2) var(--alfred-space-2) var(--alfred-space-2) 0;
+  border-radius: var(--alfred-radius-sm);
+  transition: background-color 0.2s ease;
+}
+.ledger__entry:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+/* The running number is reference, not content: faint until the entry is hovered or focused. */
+.ledger__index {
+  font-family: var(--alfred-font-ui);
+  font-size: 0.68rem;
+  color: var(--alfred-ink-faint);
+  padding-top: 3px;
+  opacity: 0.45;
+  transition: opacity 0.2s ease;
+}
+.ledger__entry:hover .ledger__index,
+.ledger__entry:focus-within .ledger__index {
+  opacity: 1;
+}
+
+.ledger__body {
+  min-width: 0;
+  border-left: 1px solid var(--alfred-hairline);
+  padding-left: var(--alfred-space-3);
+  transition: border-color 0.2s ease;
+}
+.ledger__entry:hover .ledger__body {
+  border-left-color: var(--alfred-ink-faint);
+}
+.ledger__entry--user .ledger__body {
+  border-left-color: var(--alfred-ink-muted);
+}
+
+.ledger__jump {
+  position: sticky;
+  bottom: var(--alfred-space-1);
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.ledger__jump button {
+  pointer-events: auto;
+  padding: 4px var(--alfred-space-3);
+  background: var(--alfred-surface-raised);
+  border: 1px solid var(--alfred-hairline);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  color: var(--alfred-ink-muted);
+  cursor: pointer;
+  animation: ledger-jump-in 0.2s ease both;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.ledger__jump button:hover {
+  color: var(--alfred-ink);
+  border-color: var(--alfred-ink-faint);
+}
+@keyframes ledger-jump-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (max-width: 480px) {
+  .ledger__entry {
+    grid-template-columns: 1fr;
+  }
+  .ledger__index {
+    display: none;
+  }
+}
+
+.ledger__role {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--alfred-brass);
+}
+
+.ledger__entry--alfred .ledger__role {
+  color: var(--alfred-verdigris);
+}
+
+/* Phase 8: submission time (and model) of a user message. */
+.ledger__meta {
+  color: var(--alfred-ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.ledger__meta time {
+  cursor: default;
+}
+
+.ledger__entry--system .ledger__role {
+  color: var(--alfred-error);
+}
+
+.ledger__text {
+  margin: 4px 0 0;
+  max-width: var(--alfred-max-line);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ledger__text > :first-child {
+  margin-top: 0;
+}
+
+.ledger__text > :last-child {
+  margin-bottom: 0;
+}
+
+.ledger__text ul,
+.ledger__text ol {
+  padding-left: 1.4em;
+}
+
+.ledger__text pre {
+  overflow-x: auto;
+  padding: var(--alfred-space-2);
+  background: var(--alfred-surface);
+}
+
+/* Phase 6: images the user attached to a message. */
+.ledger__images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--alfred-space-1);
+  margin: 4px 0;
+}
+.ledger__image {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  overflow: hidden;
+  background: var(--alfred-surface-raised);
+  border: 1px solid var(--alfred-hairline);
+  border-radius: var(--alfred-radius-sm);
+  cursor: zoom-in;
+}
+.ledger__image:hover {
+  border-color: var(--alfred-ink-faint);
+}
+.ledger__image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A long message is folded; the fold fades out instead of cutting a line in half. */
+.ledger__text--clamped {
+  max-height: 11em;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+.ledger__more {
+  margin-top: 2px;
+  padding: 0;
+  background: none;
+  border: none;
+  font-size: 0.7rem;
+  color: var(--alfred-ink-muted);
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.ledger__more:hover {
+  color: var(--alfred-ink);
+}
+
+/* A failure reads as one: a thin error rule and a quiet tinted block, not a loud banner. */
+.ledger__entry--error .ledger__body {
+  border-left-color: var(--alfred-error);
+}
+.ledger__error-text {
+  margin: 4px 0 0;
+  padding: 6px var(--alfred-space-2);
+  max-width: var(--alfred-max-line);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--alfred-ink-muted);
+  background: rgba(181, 101, 79, 0.08);
+  border-radius: 0 var(--alfred-radius-sm) var(--alfred-radius-sm) 0;
+  overflow-wrap: anywhere;
+}
+
+/* Loading: one quiet placeholder where the answer will appear. */
+.ledger__skeleton {
+  display: block;
+  width: 40%;
+  height: 8px;
+  margin-top: 8px;
+  border-radius: var(--alfred-radius-sm);
+  background: var(--alfred-surface-raised);
+  animation: ledger-pulse 1.4s ease-in-out infinite;
+}
+@keyframes ledger-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+.ledger__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

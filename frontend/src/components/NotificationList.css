@@ -1,0 +1,95 @@
+/* Phase 8: notifications at the top of the Activity panel (same type scale as the workflow cards). */
+.notes {
+  padding: var(--alfred-space-2) var(--alfred-space-3);
+  border-bottom: 1px solid var(--alfred-hairline);
+  font-size: 12px;
+}
+.notes__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.notes__label {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--alfred-ink-faint);
+}
+.notes__link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 10px;
+  color: var(--alfred-ink-faint);
+  cursor: pointer;
+}
+.notes__link:hover {
+  color: var(--alfred-ink);
+}
+.notes__list {
+  list-style: none;
+  margin: var(--alfred-space-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--alfred-space-2);
+}
+.notes__item {
+  display: flex;
+  gap: var(--alfred-space-2);
+  color: var(--alfred-ink-muted);
+}
+.notes__mark {
+  flex: none;
+  width: 1.2em;
+  text-align: center;
+}
+.notes__item--fail .notes__mark {
+  color: var(--alfred-error);
+}
+.notes__item--wait {
+  color: var(--alfred-ink);
+}
+.notes__body {
+  min-width: 0;
+  flex: 1;
+}
+.notes__title {
+  margin: 0;
+  color: var(--alfred-ink);
+  word-break: break-word;
+}
+.notes__time {
+  color: var(--alfred-ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+.notes__text {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--alfred-ink-faint);
+  word-break: break-word;
+}
+.notes__actions {
+  display: flex;
+  gap: var(--alfred-space-2);
+  margin-top: 4px;
+}
+.notes__actions button {
+  background: none;
+  border: 1px solid var(--alfred-hairline);
+  border-radius: var(--alfred-radius-sm);
+  padding: 2px var(--alfred-space-2);
+  font-size: 10px;
+  color: var(--alfred-ink-muted);
+  cursor: pointer;
+}
+.notes__actions button:hover {
+  border-color: var(--alfred-ink-faint);
+  color: var(--alfred-ink);
+}
+.notes__more {
+  margin: var(--alfred-space-1) 0 0;
+  font-size: 11px;
+  color: var(--alfred-ink-faint);
+}

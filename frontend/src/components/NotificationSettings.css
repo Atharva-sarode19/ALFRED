@@ -1,0 +1,76 @@
+/* Notification preferences, in the History sheet below Proactive tasks (same look as the Workspace / Proactive). */
+.notify-settings {
+  border-top: 1px solid var(--alfred-hairline);
+  padding-top: var(--alfred-space-2);
+}
+
+.notify-settings__toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: none;
+  border: none;
+  padding: var(--alfred-space-2) 0;
+  font-size: 0.85rem;
+  color: var(--alfred-ink-muted);
+  cursor: pointer;
+}
+.notify-settings__summary {
+  color: var(--alfred-ink-faint);
+}
+
+.notify-settings__body {
+  max-height: 38vh;
+  overflow-y: auto;
+  padding-bottom: var(--alfred-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--alfred-space-2);
+  font-size: 0.82rem;
+}
+
+.notify-settings__check {
+  display: flex;
+  align-items: center;
+  gap: var(--alfred-space-2);
+  color: var(--alfred-ink-muted);
+  cursor: pointer;
+}
+.notify-settings__check input:disabled + span {
+  color: var(--alfred-ink-faint);
+}
+
+.notify-settings__note {
+  margin: 0 0 0 calc(13px + var(--alfred-space-2));
+  font-size: 0.75rem;
+  color: var(--alfred-ink-faint);
+  word-break: break-word;
+}
+.notify-settings__note strong {
+  font-weight: normal;
+  color: var(--alfred-ink-muted);
+}
+.notify-settings__body > .notify-settings__note:last-child {
+  margin-left: 0;
+}
+
+.notify-settings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--alfred-space-2);
+}
+.notify-settings__actions button {
+  background: none;
+  border: 1px solid var(--alfred-brass-dim);
+  color: var(--alfred-brass);
+  border-radius: var(--alfred-radius-sm);
+  padding: var(--alfred-space-1) var(--alfred-space-3);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.notify-settings__result {
+  font-size: 0.75rem;
+  color: var(--alfred-ink-muted);
+}
