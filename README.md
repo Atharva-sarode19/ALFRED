@@ -1,403 +1,457 @@
 # ALFRED
 
-**Adaptive Language Framework for Reasoning, Execution & Dialogue**
+### Adaptive Language Framework for Reasoning, Execution & Dialogue
 
-> "Your intelligent interface to the digital world."
+> **Understand. Reason. Act.**
 
-An agentic AI assistant: understands a request, decides whether a tool is
-needed, makes a structured tool call through Google Gemini's function
-calling, checks permissions, executes the tool, observes the result, and
-either calls another tool or produces a final answer.
+<p align="center">
+  <img src="docs/assets/alfred-dashboard.png" alt="ALFRED voice assistant dashboard in its idle state" width="100%" />
+</p>
 
-Phase 4 adds **persistent memory** in PostgreSQL: ALFRED remembers useful facts,
-preferences and ongoing tasks across conversations and restarts. See
-`docs/PHASE_4.md` for the full design; per-phase notes live in `docs/PHASE_*.md`.
-Phase 6 adds **vision**: attach photos, screenshots, scanned pages or diagrams and ask about them
-(`docs/PHASE_6.md`).
-Phase 7 (0.7.0) adds **computer interaction**: when enabled, ALFRED observes and operates a controlled browser (or the
-desktop) step by step, verifies each action and asks before anything consequential (`docs/PHASE_7.md`).
-Phase 8 (0.8.0) adds **proactive intelligence**: scheduled, recurring and monitoring tasks that ALFRED starts on its own
-through the existing workflow engine, with notifications, and timestamps in the History (`docs/PHASE_8.md`).
+<p align="center"><em>ALFRED desktop interface — voice workspace, proactive tasks, notifications, and memory status.</em></p>
 
-## Status
+ALFRED is a modular, voice-enabled agentic AI assistant built to do more than generate conversational responses. It can reason over a request, choose and execute tools, observe results, continue through multi-step workflows, retain context, process images, interact with a controlled browser, and run scheduled or condition-based tasks.
 
-| Phase | Scope | Status |
+The project is developed in phases, with a replaceable LLM-provider layer and a Python/FastAPI backend connected to a React and TypeScript interface.
+
+[Repository](https://github.com/Atharva-sarode19/ALFRED) · [API documentation](http://127.0.0.1:8000/docs) (when running locally)
+
+---
+
+## Contents
+
+- [What ALFRED can do](#what-alfred-can-do)
+- [Development phases](#development-phases)
+- [How it works](#how-it-works)
+- [Technology stack](#technology-stack)
+- [Requirements](#requirements)
+- [Installation](#installation)
+  - [1. Clone the repository](#1-clone-the-repository)
+  - [2. Set up the backend](#2-set-up-the-backend)
+  - [3. Configure environment variables](#3-configure-environment-variables)
+  - [4. Configure PostgreSQL (optional, required for Phases 4 and 8)](#4-configure-postgresql-optional-required-for-phases-4-and-8)
+  - [5. Start the backend](#5-start-the-backend)
+  - [6. Set up and start the frontend](#6-set-up-and-start-the-frontend)
+- [Optional: enable computer interaction](#optional-enable-computer-interaction-phase-7)
+- [Testing](#testing)
+- [Configuration reference](#configuration-reference)
+- [Security notes](#security-notes)
+- [Troubleshooting](#troubleshooting)
+- [Project status](#project-status)
+
+---
+
+## What ALFRED can do
+
+### Agent orchestration
+
+- Conversational interface powered by Google Gemini.
+- LLM-provider abstraction that keeps model integration separate from agent logic.
+- Tool selection, permission-aware execution, result observation, and bounded multi-step agent turns.
+- Activity and execution feedback through the interface.
+
+### Voice interaction
+
+- Microphone-based speech input.
+- Speech-to-text using `faster-whisper`.
+- Text-to-speech using the configured speech provider (Edge TTS is included; ElevenLabs dependencies and configuration are also provided).
+- Visible interaction states such as listening, thinking, executing, and speaking.
+
+### Tools, files, and workflows
+
+- Built-in tools include calculator, date/time, web search, weather, notes, reminders, file search, and document analysis.
+- Local SQLite-backed storage for application data, notes, reminders, and document indexing.
+- Multi-step workflow execution with task limits, retry controls, and approval handling.
+
+### Memory and multimodal capabilities
+
+- Short-term conversation context and PostgreSQL-backed persistent memory.
+- Image upload and multimodal image questions through Gemini.
+- Uploaded images are validated and held temporarily in server memory according to the configured retention period.
+
+### Computer interaction
+
+- Optional controlled browser interaction through Playwright.
+- Optional desktop interaction through the desktop provider.
+- Computer interaction is disabled by default and can be restricted to an explicit website allow-list.
+
+### Proactive intelligence
+
+- Scheduled tasks and condition-based monitoring.
+- Task execution history, notifications, and task enable/disable controls.
+- Background scheduler with configurable concurrency, intervals, timeouts, and failure limits.
+- PostgreSQL is required so schedules and execution records persist across restarts.
+
+> Feature availability depends on configuration. Optional integrations must be installed and enabled before use.
+
+---
+
+## Development phases
+
+The current repository contains implementation code for Phases 1–8. Phase 9 is a future development direction.
+
+| Phase | Capability | What it introduces |
 |---|---|---|
-| 1 | Core agent, Gemini abstraction, tool registry, calculator, datetime | ✅ done |
-| 2 | Voice (STT/TTS, voice UI) | ✅ done |
-| 3 | Real tools (web search, weather, notes, reminders, files) | ✅ done |
-| 4 | Memory (PostgreSQL, short/long-term, task memory), exact age maths, history-panel fix | ✅ done |
-| 5 | Agentic workflows (planning, dependencies, retries, approvals, persistence, workflow UI) | ✅ done (see `docs/PHASE_5.md`) |
-| 6 | Vision & multimodal (image input, screenshots, text extraction, documents, diagrams, visual workflow context) | ✅ done (see `docs/PHASE_6.md`) |
-| 7 | Computer interaction & automation (controlled browser, desktop, element recognition, verification, permissions, cancellation, workflows) | ✅ done (see `docs/PHASE_7.md`) |
-| 8 | Proactive intelligence (persistent schedules, monitored conditions, background runs, notifications, History timestamps) | ✅ done (see `docs/PHASE_8.md`) |
-| – | Mobile | not started |
-| 0.3.0 | Enlarged orb with drag-to-rotate, "Shall I go ahead, Sir?" | ✅ done |
+| 1 | Core AI Agent | Agent orchestration, Gemini integration, provider abstraction, tool registry, and bounded tool execution. |
+| 2 | Voice Interaction | Microphone input, speech recognition, speech output, and voice interaction states. |
+| 3 | Real-World Tools | Extensible tools, file handling, local application data, notes, reminders, and document utilities. |
+| 4 | Persistent Memory | PostgreSQL-backed memory and conversation context across interactions. |
+| 5 | Agentic Workflow Engine | Multi-step task planning and execution, workflow state, retries, and approval-aware actions. |
+| 6 | Vision & Multimodal Intelligence | Image upload, validation, temporary image storage, and image-aware model requests. |
+| 7 | Computer Interaction & Automation | Optional controlled browser or desktop interaction, with configurable restrictions and confirmations. |
+| 8 | Proactive Intelligence | Scheduled tasks, monitors, background execution, execution history, and notifications. Requires PostgreSQL. |
+| 9 | Advanced Integrations | Future expansion of ALFRED's integrations and automation capabilities. |
 
-## Architecture (Phases 1 to 4)
+---
 
-```text
-Mic (browser)                             POST /api/chat
-      |                                          |
-POST /api/voice/transcribe               AgentOrchestrator  --------------------+
-      |                                          |                              |
-STTProvider (abstract)                   LLMProvider (abstract)                |
-      |                                          |                              |
-WhisperSTTProvider (faster-whisper)      GeminiProvider ---> Google Gemini API  |
-                                                  |                              |
-                                          ToolRegistry  <------------------------+
-                                                  |
-                                          calculator / datetime / weather / notes / ...
-                                                  |
-                                          MemoryCoordinator ---> PostgreSQL
-                                          (retrieve before, store after each turn)
+## How it works
 
-Alfred's reply
-      |
-POST /api/voice/synthesize
-      |
-TTSProvider (abstract)
-      |
-ElevenLabsTTSProvider (ElevenLabs SDK) ---> audio bytes ---> browser playback
+```mermaid
+flowchart TD
+    A[User input: text, voice, or image] --> B[Input processing]
+    B --> C[Agent orchestrator]
+    C --> D[Context and memory]
+    D --> E[LLM provider: Gemini]
+    E --> F{Tool or workflow needed?}
+    F -- No --> J[Compose final response]
+    F -- Yes --> G[Permission and safety checks]
+    G --> H[Tool, workflow, or computer action]
+    H --> I[Observe result]
+    I --> K{More steps required?}
+    K -- Yes --> E
+    K -- No --> J
+    J --> L[Text response or voice output]
 ```
 
-- `app/services/llm.py` — the `LLMProvider` abstraction the agent depends on.
-- `app/services/gemini.py` — the only file that imports the Gemini SDK.
-- `app/services/stt.py` / `whisper_stt.py` — `STTProvider` abstraction and the
-  local Whisper (`faster-whisper`) implementation.
-- `app/services/tts.py` / `elevenlabs_tts_provider.py` — `TTSProvider`
-  abstraction and the ElevenLabs implementation.
-- `app/agent/orchestrator.py` — the tool-calling loop, iteration bound,
-  permission checks, and safe execution trace.
-- `app/tools/` — `BaseTool`, `ToolRegistry`, and the calculator/datetime tools.
-- `app/api/chat.py` — `POST /api/chat`.
-- `app/api/voice.py` — `POST /api/voice/transcribe`, `POST /api/voice/synthesize`.
-- `frontend/` — the voice UI (see below).
-- Phase 3 (see `docs/PHASE_3.md`): `app/tools/{web_search,weather,notes,reminders,file_search,document_analyzer}.py`,
-  `app/database/sqlite_store.py`, `app/services/{documents,search,ddg_search}.py`,
-  `app/security/untrusted.py`, `app/api/{files,reminders,deps}.py`, and `POST /api/chat/confirm`.
+The orchestrator coordinates the model, memory, tools, and workflow engine. It can answer directly or carry out additional steps when a request requires action. Actions that need approval are surfaced for the user rather than being silently approved.
 
-- Phase 4 (see `docs/PHASE_4.md`): `app/memory/` (memory service, repository, task memory,
-  conversations, short-term window, retrieval, extraction, coordinator), `app/database/postgres.py`
-  and `migrator.py` with `app/database/migrations/`, `app/tools/{memory_tool,tasks_tool,date_math}.py`
-  and `app/api/memory.py`.
+---
+
+## Technology stack
+
+| Area | Technologies |
+|---|---|
+| Backend | Python, FastAPI, Pydantic, Uvicorn, asynchronous services |
+| Frontend | React, TypeScript, Vite |
+| LLM | Google Gemini API (`google-genai`) behind an LLM-provider abstraction |
+| Speech | `faster-whisper`, Edge TTS, optional ElevenLabs integration |
+| Data | SQLite for local application data; PostgreSQL for persistent memory and proactive tasks |
+| Tools and files | HTTPX, DuckDuckGo Search, PyPDF |
+| Vision | Pillow and Gemini multimodal input |
+| Computer interaction | Playwright (browser) and PyAutoGUI (desktop), optional |
+| Testing | Pytest, pytest-asyncio, frontend Node test runner |
+
+---
 
 ## Requirements
 
-- Python 3.12 recommended (3.11 to 3.13 supported). Use a 64-bit python.org install; no C/C++ compiler or
-  Microsoft C++ Build Tools are needed, every dependency installs from a prebuilt wheel.
-- PostgreSQL 13+ (optional: without `DATABASE_URL` ALFRED runs exactly as in Phase 3, without memory)
-- Node.js 18+ (for the frontend)
-- A Gemini API key (https://ai.google.dev/)
-- A browser that supports `MediaRecorder` (all evergreen browsers do) for
-  the voice UI; a microphone
+Install the following before setting up the project:
 
-## Setup
+- **Python 3.12 recommended** (Python 3.11 or newer is required by the backend runtime check).
+- **Node.js and npm** for the frontend.
+- **Git** to clone the repository.
+- **Google Gemini API key** and a Gemini model identifier supported by your API access.
+- **PostgreSQL** only if you want persistent memory (Phase 4) and proactive tasks (Phase 8).
 
-Windows (PowerShell), from the project root:
+A microphone and a browser with microphone permission are needed for voice input. The first speech-recognition run may need to download the selected Whisper model.
+
+---
+
+## Installation
+
+The commands below use **Windows PowerShell**. Keep the backend and frontend running in two separate terminals.
+
+### 1. Clone the repository
+
+```powershell
+git clone https://github.com/Atharva-sarode19/ALFRED.git
+cd ALFRED
+```
+
+### 2. Set up the backend
+
+Create a virtual environment using Python 3.12:
 
 ```powershell
 cd backend
 py -3.12 -m venv .venv
+```
+
+Activate it:
+
+```powershell
 .\.venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks script activation for this terminal, you can run the environment's Python directly instead of changing the system execution policy:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Otherwise, with the environment activated, install the dependencies:
+
+```powershell
 python -m pip install --upgrade pip
-pip install -r requirements.txt
-Copy-Item ..\.env.example .env   # then fill in GEMINI_API_KEY and GEMINI_MODEL
-uvicorn app.main:app --reload --port 8000
+python -m pip install -r requirements.txt
 ```
 
-In a second terminal: `cd frontend; npm install; Copy-Item .env.example .env; npm run dev`.
+The base requirements include the backend, Gemini client, speech packages, core tools, PostgreSQL driver, image processing, and test dependencies. The computer-interaction dependencies are installed separately (see [Phase 7](#optional-enable-computer-interaction-phase-7)).
 
-macOS / Linux:
+### 3. Configure environment variables
 
-```bash
-cd alfred/backend
-python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
+The template is stored at the repository root. From the `backend` directory, copy it into the backend as `.env`:
 
-cp ../.env.example .env   # then fill in GEMINI_API_KEY and GEMINI_MODEL
+```powershell
+Copy-Item ..\.env.example .env
 ```
 
-Always create the virtual environment with the Python version above (`py -3.12` picks it explicitly on
-Windows). ALFRED refuses to start on Python older than 3.11 and says so.
+Open the new file:
 
-### Voice dependency pins (faster-whisper / PyAV)
-
-`requirements.txt` pins `faster-whisper>=1.1,<2` and `av>=15.1,<19`. faster-whisper only declares `av>=11`,
-but it calls `av.open(..., metadata_errors="ignore")`, which PyAV 19 removed, so an unconstrained install picks
-PyAV 19 and transcription fails with `TypeError: open() got an unexpected keyword argument 'metadata_errors'`.
-PyAV 15.1 and newer publish prebuilt wheels for Python 3.10 to 3.14 (Windows, macOS, Linux). If you already hit
-the error, run `pip install -r requirements.txt` again inside the venv: that replaces PyAV 19 with 18.x. The
-backend also checks the installed PyAV before loading Whisper and returns this same advice instead of a traceback.
-
-`.env` must set at least:
-
-```env
-GEMINI_API_KEY=your_key_here
-GEMINI_MODEL=gemini-2.0-flash   # or whichever current Gemini model you have access to
+```powershell
+notepad .env
 ```
 
-Persistent memory needs a PostgreSQL database (setup below):
+At minimum, configure these two values:
 
-```env
-DATABASE_URL=postgresql://alfred:your_password@localhost:5432/alfred
+```dotenv
+GEMINI_API_KEY=YOUR_GEMINI_API_KEY
+GEMINI_MODEL=YOUR_SUPPORTED_GEMINI_MODEL_ID
 ```
 
-Whisper tuning uses sensible defaults. Speech synthesis requires an ElevenLabs API key and voice ID:
+Replace both placeholders with values valid for your Google AI/Gemini API access. The model name is intentionally configuration-driven; ALFRED does not hard-code it.
 
-```env
-WHISPER_MODEL_SIZE=base          # tiny | base | small | medium | large-v3
-WHISPER_COMPUTE_TYPE=int8        # int8 (CPU) | float16 (GPU) | float32
-WHISPER_LANGUAGE=en              # ISO-639-1 code; blank enables auto-detect (less reliable on short clips)
-WHISPER_INITIAL_PROMPT=The user's name is Atharva. This is a conversation with an AI assistant called ALFRED.
-ELEVENLABS_API_KEY=your_key_here
-ELEVENLABS_VOICE_ID=your_voice_id_here
+**Important:** The backend reads its configuration from environment variables and can load them from `backend/.env` when `python-dotenv` is installed. The base requirements install `python-dotenv`. Start the backend from the `backend` directory and use the Python interpreter inside that directory's `.venv` to avoid installing packages into a different environment.
+
+Optional voice configuration is available in `.env`:
+
+- `WHISPER_MODEL_SIZE` and `WHISPER_COMPUTE_TYPE` control speech recognition. The supplied defaults are `base` and `int8`.
+- `TTS_VOICE` selects the Edge TTS voice; the default is `en-US-GuyNeural`.
+- `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` are for an ElevenLabs configuration, if you use that provider.
+
+Do not place API keys in frontend environment variables. Keep secrets only in the backend `.env` file.
+
+### 4. Configure PostgreSQL (optional, required for Phases 4 and 8)
+
+You can run the core assistant without PostgreSQL. However, PostgreSQL-backed persistent memory and Phase 8 proactive tasks will be unavailable until a working database is configured.
+
+**To run without PostgreSQL**, edit `backend/.env` and set:
+
+```dotenv
+DATABASE_URL=
+MEMORY_ENABLED=false
+PROACTIVE_ENABLED=false
 ```
 
-## PostgreSQL setup (Phase 4)
+This avoids attempting to connect to the example database URL in `.env.example`.
 
-```bash
-# create a role and database (adjust the password)
-psql -U postgres -c "CREATE ROLE alfred LOGIN PASSWORD 'your_password';"
-psql -U postgres -c "CREATE DATABASE alfred OWNER alfred;"
+**To enable persistent memory and proactive tasks**, install and start PostgreSQL, create a database and user, then set a valid connection URL. For example, after creating a database named `alfred` and a user named `alfred`:
 
-# put DATABASE_URL in backend/.env, then create the tables
-cd alfred/backend
-python -m app.database.migrator            # apply pending migrations
-python -m app.database.migrator --status   # show applied / pending
+```dotenv
+DATABASE_URL=postgresql://alfred:YOUR_DATABASE_PASSWORD@localhost:5432/alfred
+MEMORY_ENABLED=true
+PROACTIVE_ENABLED=true
+DB_AUTO_MIGRATE=true
 ```
 
-The backend also applies pending migrations on startup (`DB_AUTO_MIGRATE=true`). If PostgreSQL is
-unreachable ALFRED still starts and answers; it just works without memory until the database is back.
+Replace the password placeholder with your PostgreSQL password. If the password contains URL-reserved characters, URL-encode it in the connection string. Keep the database local or otherwise properly secured. With `DB_AUTO_MIGRATE=true`, pending migrations are applied during startup.
 
-## Run the backend
+Phase 8's `/api/proactive` endpoints require PostgreSQL. Without it, the proactive service is unavailable even if the frontend displays its panel.
 
-```bash
-cd alfred/backend
-uvicorn app.main:app --reload --port 8000
+### 5. Start the backend
+
+From the `backend` directory, with the virtual environment activated:
+
+```powershell
+python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-Memory endpoints (`/api/memory`, `/api/tasks`, `/api/conversations`) are listed in `docs/PHASE_4.md`;
-check the database with `curl http://localhost:8000/api/memory/status`.
+Or use the environment interpreter explicitly:
 
-Then:
-
-```bash
-curl http://localhost:8000/api/health
-
-curl http://localhost:8000/api/tools
-
-curl -X POST http://localhost:8000/api/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "What is 17% of 84000?"}'
-
-curl -X POST http://localhost:8000/api/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message": "What time is it in Tokyo?"}'
-
-# Phase 2: voice endpoints
-curl -X POST http://localhost:8000/api/voice/transcribe \
-  -F "audio=@/path/to/a/short/recording.wav"
-
-curl -X POST http://localhost:8000/api/voice/synthesize \
-  -H "Content-Type: application/json" \
-  -d '{"text": "Good evening."}' --output reply.mp3
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
-The first call to `/api/voice/transcribe` will download the Whisper model
-(size set by `WHISPER_MODEL_SIZE`) the first time it runs — expect a pause
-on that first request.
+Verify that the API is running:
 
-## Run the frontend
+- Health check: [http://127.0.0.1:8000/api/health](http://127.0.0.1:8000/api/health)
+- Interactive API documentation: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
-```bash
-cd alfred/frontend
+Keep this terminal open while using ALFRED.
+
+### 6. Set up and start the frontend
+
+Open a **second PowerShell terminal** at the repository root:
+
+```powershell
+cd frontend
 npm install
-cp .env.example .env    # defaults to http://localhost:8000, edit if needed
+```
+
+The frontend template is `frontend/.env.example`. Copy it only if you need to override the default API URL:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+The supplied value is:
+
+```dotenv
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+Start the Vite development server:
+
+```powershell
 npm run dev
 ```
 
-Open the printed local URL (default `http://localhost:3000`). With the
-backend running on port 8000, you should be able to:
+Open [http://localhost:3000](http://localhost:3000) in your browser. The Vite configuration uses port `3000`, which is also included in the backend's local CORS allow-list.
 
-1. Press the dial to start recording (your browser will ask for
-   microphone permission the first time).
-2. Press it again to stop — ALFRED transcribes what you said, adds it to
-   the ledger, sends it to the agent, and speaks the reply back.
-3. Expand "Agent activity" at the bottom to see the safe status trace
-   (tool selected, tool result, etc. — never the model's private reasoning).
-4. Use the text field at the bottom instead of the mic at any time.
+---
 
-### Orb controls (0.3.0)
+## Optional: enable computer interaction (Phase 7)
 
-| Input | Action |
-|---|---|
-| Mouse / trackpad | Click the orb = talk, drag the orb = rotate it (automatic spin pauses while you hold it), wheel = resize |
-| Keyboard | Arrows rotate, `+` / `-` resize, `P` pause, `0` reset, `Esc` cancel (stops listening, speaking or waiting; declines a pending action) |
+Computer interaction is disabled by default. To use the controlled browser provider, install the optional dependencies from the `backend` directory:
 
-When an action needs approval, ALFRED says "Shall I go ahead, Sir?" and listens
-for "yes", "go ahead", "no", "cancel" and similar. Cancelling is always possible; nothing but your spoken or clicked answer approves.
-
-## Workflows (Phase 5)
-
-Complex requests ("research three frameworks, compare them and summarise") run as structured workflows:
-the model plans a dependency graph of tasks, the engine validates it, runs each task through the existing
-agent loop and tool registry, tracks every state change in PostgreSQL, retries transient failures within a
-limit, blocks tasks whose prerequisites failed, and pauses at any action that needs approval. Ask in chat
-(the agent uses the `workflow` tool) or `POST /api/workflows`. Progress, approvals, cancel/continue and an
-execution trace appear at the top of the Activity panel. Details, API and limits: `docs/PHASE_5.md`.
-
-## Vision (Phase 6)
-
-Open **Type** and use the image button beside the text field (or paste a screenshot, or drop an image onto the
-field). Thumbnails appear above the field; remove one with its x, click one to view it larger. Send with a question
-("What does this error mean?", "Extract the text", "Explain this diagram") or with no text at all for a description.
-Follow-up questions, typed or spoken, can still see the image for `IMAGE_RETENTION_MINUTES`. A workflow started from
-a message with images gets a written description of them as its first, already completed task.
-
-PNG, JPEG, WebP and GIF are accepted. Images are validated by content, re-encoded without metadata (EXIF, GPS) and
-kept in server memory only, never stored on disk or in a database. Text inside an image is treated as data, never as instructions: while
-images are in view every action that changes something asks first, and a message with images can never approve a
-pending action. API (`POST /api/images`, `image_ids` on `/api/chat` and `/api/workflows`), security model and limits:
-`docs/PHASE_6.md`.
-
-## Computer interaction (Phase 7)
-
-Off by default. To use it: `pip install -r requirements-computer.txt`, `python -m playwright install chromium`, then set
-`COMPUTER_ENABLED=true` and the websites ALFRED may open in `COMPUTER_ALLOWED_DOMAINS` (empty means none). Ask in chat or
-by voice ("Open Wikipedia and look up Ada Lovelace", "Fill in the search box with ..."), or as part of a workflow.
-ALFRED uses one tool, `computer`: it observes the page (exact DOM elements in the browser; on the desktop, or for pages
-with little structure, elements recognised in a screenshot by the Phase 6 vision path, marked as estimates), acts on
-one element, observes again and reports whether the action was verified, probably succeeded, could not be verified,
-failed or is unclear. Links, scrolling and navigating permitted sites run directly; filling forms follows
-`REQUIRE_MEDIUM_CONFIRMATION`; sending, buying, deleting, submitting and account or security changes always ask
-"Shall I go ahead, Sir?". Screen content is untrusted data, nothing on the screen can approve an action, and nothing
-runs while an approval is waiting. Esc (or pressing the orb) while ALFRED is working also stops its computer actions;
-progress appears on the usual `computer` rows in Activity. Details, desktop setup, API and limits: `docs/PHASE_7.md`.
-
-## Proactive tasks (Phase 8)
-
-Needs PostgreSQL (schedules live in the database, so nothing is lost on restart). Open **History -> Proactive tasks**
--> **New task**, or ask in chat or by voice ("Every weekday at 8, tell me the weather in Pune"). Tasks run once, daily,
-weekly or every N minutes in their own timezone, or when a monitored condition becomes true (a workflow or tracked
-task reaching a status, a weather threshold, new web results, a reminder coming due). Each run is an ordinary workflow
-in Activity, labelled "Proactive · <name>"; results, failures and approval requests arrive as notifications at the top
-of Activity. Runs are read-only by default, never use the computer unless allowed, and every action above LOW waits
-for your approval -- scheduled does not mean authorised. Each run is recorded once (database locks and constraints),
-missed runs after downtime are skipped rather than replayed, runs are time-limited and tasks are disabled after
-repeated failures. The History also shows when each of your messages was sent, and with which model. Details, API,
-limits and a manual test script: `docs/PHASE_8.md`.
-
-## Tools (Phase 3)
-
-| Tool | What it does | Permission |
-|---|---|---|
-| `calculator` | Safe arithmetic (AST parser, never `eval`) | LOW |
-| `datetime` | Current time, timezone conversion, date math, exact age and next birthday (`age`) | LOW |
-| `web_search` | Web search via DuckDuckGo (`ddgs`): titles, URLs, snippets | LOW |
-| `weather` | Current conditions and forecast via Open-Meteo (no key) | LOW |
-| `notes` | create / get / search / delete | get, search LOW; create MEDIUM; delete HIGH |
-| `reminders` | create / list / delete (stored in UTC, shown in your timezone) | list LOW; create, delete MEDIUM |
-| `file_search` | Find uploaded documents by name and content (SQLite FTS5) | LOW |
-| `memory` | save / search / list / forget long-term memories (Phase 4, needs PostgreSQL) | forget HIGH; others LOW |
-| `tasks` | create / update / add_note / get / list / search / delete tracked tasks (Phase 4) | delete HIGH; others LOW |
-| `document_analyzer` | Read an uploaded PDF/DOCX/TXT in pages, or fetch passages for a topic | LOW |
-| `workflow` | start / status / result / resume / cancel a multi-step workflow (Phase 5); no approve action exists | LOW (each task's own tools keep their permissions) |
-| `computer` | observe, click, type, scroll, press, select, navigate ... a controlled browser or the desktop (Phase 7, only with `COMPUTER_ENABLED=true`) | observe, scroll, links, navigating permitted sites LOW; forms and ordinary controls MEDIUM; sending, buying, deleting, submitting, account/security HIGH |
-| `proactive` | create (read-only scheduled tasks) / list / enable / disable / run_now / delete proactive tasks (Phase 8, needs PostgreSQL) | list, disable LOW; create, enable, run_now MEDIUM; delete HIGH |
-
-Permissions are checked per action. HIGH actions always ask first; MEDIUM
-actions ask unless `REQUIRE_MEDIUM_CONFIRMATION=false`. When the agent needs a
-yes or no it pauses, the UI shows the exact call, and `POST /api/chat/confirm`
-runs (or declines) that stored call. The client cannot pre-approve anything.
-
-Documents: upload from the Workspace panel in the history sheet, or
-`POST /api/files/upload` (PDF, DOCX, TXT). Remove one with the small x beside it in the Workspace panel, or
-`DELETE /api/files/{id}` (deletes the stored file, its text and its search index). Then ask, for example, "summarize the
-file I just uploaded". Scanned or image-only PDFs have no text layer and are rejected.
-
-Set `DEFAULT_TIMEZONE` (for example `Asia/Kolkata`) so "tomorrow at 9am" means your 9am.
-
-Known limits: `web_search` returns snippets only (no page fetching yet); the
-DuckDuckGo backend is an unofficial scraper that can be rate-limited
-(`SearchProvider` is the seam for swapping in another engine); reminders are
-stored and listed, and notify you when they come due only if you create a "A reminder comes due" monitor
-(Phase 8); there is no
-authentication yet, so keep the server on localhost.
-
-## Tests
-
-Agent, tool and voice-route tests mock their providers: no Gemini key, Whisper download or network
-access needed. The PostgreSQL tests run when `TEST_DATABASE_URL` points at a **disposable** database
-(its ALFRED tables are emptied for every test) and are skipped otherwise.
-
-```bash
-cd alfred/backend
-pytest                                   # everything that needs no database
-TEST_DATABASE_URL=postgresql://alfred:your_password@localhost:5432/alfred_test pytest   # plus PostgreSQL tests
-
-cd ../frontend
-npm test          # orb controller and drag, silence detector, audio level, activity, workflow, vision, computer, proactive and history helpers (Node 22+)
+```powershell
+python -m pip install -r requirements.txt -r requirements-computer.txt
+python -m playwright install chromium
 ```
 
-The Phase 7 real-browser tests (`tests/test_computer_browser.py`) run when Playwright and its Chromium are installed
-(`pip install -r requirements-computer.txt`, `python -m playwright install chromium`) and are skipped otherwise.
+Then configure `backend/.env`:
 
-## Environment variables
+```dotenv
+COMPUTER_ENABLED=true
+COMPUTER_PROVIDER=browser
+COMPUTER_ALLOWED_DOMAINS=example.com
+COMPUTER_BROWSER_HEADLESS=false
+```
 
-See `.env.example` at the repo root. `GEMINI_API_KEY` and `GEMINI_MODEL`
-are required; `MAX_AGENT_ITERATIONS` bounds tool-call loops (default 8);
-`WHISPER_MODEL_SIZE`/`WHISPER_COMPUTE_TYPE`/`WHISPER_LANGUAGE`/`WHISPER_INITIAL_PROMPT` tune
-transcription; `ELEVENLABS_API_KEY` and `ELEVENLABS_VOICE_ID` configure speech synthesis;
-`DEFAULT_TIMEZONE`, `REQUIRE_MEDIUM_CONFIRMATION`, `ALFRED_DATA_DIR`, `MAX_UPLOAD_MB` and
-`SEARCH_MAX_RESULTS` configure the Phase 3 tools. `DATABASE_URL` (or `POSTGRES_*`), `MEMORY_*`,
-`DB_*` and `MAX_CONTEXT_*` configure Phase 4 memory; each is documented in `.env.example`.
-`MAX_WORKFLOW_TASKS`, `MAX_TASK_RETRIES`, `WORKFLOW_EXECUTION_TIMEOUT`, `WORKFLOW_CONCURRENCY`,
-`WORKFLOW_RETRY_DELAY_SECONDS` and `WORKFLOW_TOOL_WAIT_SECONDS` configure Phase 5 workflows.
-`MAX_IMAGE_UPLOAD_MB`, `MAX_IMAGES_PER_MESSAGE`, `IMAGE_MAX_DIMENSION` and `IMAGE_RETENTION_MINUTES` configure
-Phase 6 image input. `COMPUTER_ENABLED` (default false), `COMPUTER_PROVIDER`, `COMPUTER_ALLOWED_DOMAINS`,
-`COMPUTER_ALLOWED_APPS` and the other `COMPUTER_*` variables configure Phase 7 computer interaction.
-`PROACTIVE_ENABLED`, `PROACTIVE_TICK_SECONDS`, `PROACTIVE_MAX_CONCURRENT_RUNS`, `PROACTIVE_EXECUTION_TIMEOUT_SECONDS` and the
-other `PROACTIVE_*` variables configure Phase 8 proactive tasks.
+Replace `example.com` with the websites ALFRED is permitted to access. The allow-list is empty by default, meaning no websites are permitted. Avoid using `*` unless you understand and accept the broader access it enables. Restart the backend after changing the configuration.
 
-## Frontend design notes
+The desktop provider is also optional and uses PyAutoGUI. Browser mode is the recommended starting point because it runs in an isolated Playwright browser.
 
-The voice UI is monochrome: near-black surfaces, a single neutral accent and one desaturated
-red-grey reserved for errors (see `frontend/src/styles/tokens.css`). The centre of the screen is a
-wireframe orb (orbital rings and a particle cluster) that you can drag to rotate; the conversation
-history, text input, workspace and agent-activity trace live in a bottom sheet opened with the
-History button. The sheet closes with its X button, the Hide history button, a click outside it, or Esc.
+---
 
-## Security notes (Phase 1 to 4)
+## Testing
 
-- The calculator never uses `eval()` — it walks a restricted AST and only
-  allows numeric literals, a fixed operator whitelist, and a handful of
-  safe math functions.
-- Only tools registered in `ToolRegistry` can ever execute (allowlisting);
-  unknown tool names returned by the model are rejected before anything runs.
-- Tool arguments are validated against a Pydantic schema before execution;
-  invalid arguments never reach a tool's `execute()`.
-- The Gemini API key is read from the environment only, never hard-coded,
-  never sent to the frontend.
-- `docs/SECURITY.md` will expand as later phases add real network/file/
-  messaging tools with MEDIUM/HIGH permission levels.
-- Web results and document text are wrapped in untrusted-content markers
-  before the model sees them, and the system prompt tells the model to treat
-  them as data, never instructions. This reduces prompt-injection risk; it
-  cannot eliminate it, which is why side-effecting tools ask for confirmation.
-- Confirmations are server-side state, not a client flag (the old
-  `auto_approve_confirmations` request field was removed).
-- Memory is written only from the user's own words (never tool output, web content or documents),
-  secrets such as passwords, API keys and card numbers are never extracted, and database credentials
-  come from the environment only.
-- Uploads are validated by size, extension and content signature, stored under
-  generated names, and DOCX files containing XML DTDs are rejected.
-- Images (Phase 6) are validated by content signature and a full decode restricted to four formats, checked
-  against decompression bombs, re-encoded without metadata and held in memory only. Text inside images is
-  untrusted: images cannot approve an action, and while they are in view every action above LOW asks first.
-- Computer interaction (Phase 7) is off by default and has no endpoint that acts: actions run only through the agent's
-  `computer` tool, as structured, validated requests (no shell). The controlled browser opens only permitted websites
-  and cannot reach localhost or private addresses unless they are listed exactly; screen content is untrusted and
-  wrapped as such; consequential actions ask first; no computer action runs while any approval is waiting, so none can
-  approve itself through ALFRED's own interface.
+Run backend tests from `backend`:
+
+```powershell
+python -m pytest
+```
+
+Run frontend checks from `frontend`:
+
+```powershell
+npm test
+npm run build
+```
+
+PostgreSQL integration tests may require `TEST_DATABASE_URL` pointing to a **disposable test database**. Do not point test configuration at a database containing personal or production data.
+
+---
+
+## Configuration reference
+
+| Variable | Purpose | Notes |
+|---|---|---|
+| `GEMINI_API_KEY` | Authenticates requests to Gemini | Required for model calls; backend only. |
+| `GEMINI_MODEL` | Selects the Gemini model | Required; use a model identifier supported by your API access. |
+| `MAX_AGENT_ITERATIONS` | Caps tool-call iterations per agent turn | Defaults to `8`. |
+| `ALFRED_DATA_DIR` | Location for SQLite data and uploaded files | Defaults to `./data` relative to the backend working directory. |
+| `WHISPER_MODEL_SIZE` | Speech recognition model size | Defaults to `base`. |
+| `WHISPER_COMPUTE_TYPE` | Whisper compute mode | Defaults to `int8`, a CPU-friendly option. |
+| `TTS_VOICE` | Edge TTS voice | Defaults to `en-US-GuyNeural`. |
+| `DATABASE_URL` | PostgreSQL connection string | Needed for persistent memory and Phase 8. Blank disables the database-backed features. |
+| `MEMORY_ENABLED` | Enables persistent memory | Requires a working PostgreSQL connection. |
+| `PROACTIVE_ENABLED` | Enables proactive scheduling | Requires PostgreSQL and persistent storage. |
+| `DEFAULT_TIMEZONE` | Timezone for schedule interpretation and display | Set this to your local IANA timezone, for example `Asia/Kolkata`. |
+| `COMPUTER_ENABLED` | Enables computer interaction | Defaults to `false`; optional dependencies are required. |
+| `COMPUTER_PROVIDER` | Selects browser or desktop provider | Browser is the recommended option. |
+| `COMPUTER_ALLOWED_DOMAINS` | Browser website allow-list | Empty means no websites are allowed. |
+
+The root `.env.example` documents additional tuning parameters for workflows, image handling, database pooling, memory retrieval, and proactive task limits.
+
+---
+
+## Security notes
+
+- Never commit `.env`, API keys, passwords, tokens, or private credentials.
+- The repository `.gitignore` excludes `.env` files and Python virtual environments while allowing `.env.example` to be tracked.
+- Never place Gemini or other private API keys in `frontend/.env*`; Vite variables prefixed with `VITE_` are exposed to browser code.
+- Keep `COMPUTER_ALLOWED_DOMAINS` restrictive. Do not grant ALFRED access to sensitive websites or private network services unnecessarily.
+- Review permission prompts before approving actions. Computer actions and higher-risk operations should remain under user control.
+- Use a dedicated PostgreSQL user and a strong password. Do not expose the database publicly for local development.
+
+---
+
+## Troubleshooting
+
+### `GEMINI_API_KEY is not set`
+
+1. Confirm the file is named exactly `.env`, not `.env.txt`.
+2. Confirm it is located at `backend/.env`.
+3. Confirm the line is `GEMINI_API_KEY=...` and contains your actual key.
+4. Confirm `GEMINI_MODEL` is also set.
+5. Start Uvicorn from `backend` using that project's `.venv` Python interpreter.
+6. Restart the backend after editing `.env`.
+
+To verify the environment without printing the secret, run this from `backend`:
+
+```powershell
+.\.venv\Scripts\python.exe -c "from dotenv import load_dotenv; import os; from pathlib import Path; p=Path('.env').resolve(); load_dotenv(p); print('ENV exists:', p.is_file()); print('GEMINI_API_KEY loaded:', bool(os.getenv('GEMINI_API_KEY'))); print('GEMINI_MODEL loaded:', bool(os.getenv('GEMINI_MODEL')))"
+```
+
+### `ModuleNotFoundError` for a backend package
+
+Use the backend virtual environment's interpreter explicitly:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Then run the server with the same interpreter:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
+
+This helps prevent packages being installed into a different Python environment.
+
+### Persistent memory is disabled or Phase 8 returns `503`
+
+- Confirm PostgreSQL is running and reachable.
+- Confirm `DATABASE_URL` points to the correct database and credentials.
+- Set `MEMORY_ENABLED=true` and `PROACTIVE_ENABLED=true`.
+- Restart ALFRED and check the backend startup logs.
+
+### Frontend cannot reach the backend
+
+- Confirm the backend is running on port `8000`.
+- Confirm `VITE_API_BASE_URL` is `http://localhost:8000`.
+- Open the frontend at `http://localhost:3000` or `http://127.0.0.1:3000`, which are the configured local CORS origins.
+
+---
+
+## Project status
+
+ALFRED is an actively evolving engineering project. Phases 1–8 have corresponding backend and/or frontend implementation in the current repository. Phase 9 is a future direction. Individual capabilities may be unavailable until their dependencies, API credentials, database, and environment settings are configured.
+
+Contributions, bug reports, and suggestions are welcome. Before submitting a change, run the relevant backend or frontend checks and avoid committing local secrets or generated runtime data.
+
+---
+
+## License
+
+This project is distributed under the [MIT License](LICENSE).
+
+---
+
+<p align="center">
+  <strong>ALFRED</strong><br />
+  Adaptive Language Framework for Reasoning, Execution & Dialogue<br />
+  <em>Understand. Reason. Act.</em>
+</p>
