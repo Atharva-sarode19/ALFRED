@@ -102,3 +102,8 @@ body.json
 # =========================
 data/
 backend/data/
+
+.env
+**/.env
+.venv/
+**/.venv/

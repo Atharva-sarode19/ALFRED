@@ -9,11 +9,8 @@ import {
   resumeOptions,
   taskMark,
 } from "../utils/workflow";
-<<<<<<< HEAD
 import { formatDuration } from "../utils/activity";
 import { originLabel, workflowDurationMs } from "../utils/proactive";
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 import "./WorkflowCard.css";
 
 interface WorkflowCardProps {
@@ -32,21 +29,14 @@ export function WorkflowCard({ workflow, onApprove, onReject, onCancel, onResume
   const options = resumeOptions(workflow);
   const active = isActiveWorkflow(workflow.status);
   const events = workflow.events ?? [];
-<<<<<<< HEAD
   // Phase 8: a workflow a proactive task started says so, with its trigger, and how long it took.
   const origin = originLabel(workflow);
   const duration = workflowDurationMs(workflow);
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
   return (
     <section className="wf" aria-label={`Workflow: ${workflow.title}`}>
       <header className="wf__head">
-<<<<<<< HEAD
         <p className="wf__label">{origin ?? "Task"}</p>
-=======
-        <p className="wf__label">Task</p>
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
         {!active && (
           <button type="button" className="wf__dismiss" onClick={onDismiss} aria-label="Dismiss workflow">
             Dismiss
@@ -64,15 +54,12 @@ export function WorkflowCard({ workflow, onApprove, onReject, onCancel, onResume
           <dt>Progress</dt>
           <dd>{progressLabel(workflow)}</dd>
         </div>
-<<<<<<< HEAD
         {origin && duration !== null && (
           <div>
             <dt>Duration</dt>
             <dd>{formatDuration(duration)}</dd>
           </div>
         )}
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
       </dl>
 
       <ul className="wf__tasks">
@@ -95,12 +82,6 @@ export function WorkflowCard({ workflow, onApprove, onReject, onCancel, onResume
       {waiting?.pending_approval && (
         <div className="wf__approval" role="group" aria-label="Approval needed">
           <p>{waiting.pending_approval.description}. Shall I go ahead, Sir?</p>
-<<<<<<< HEAD
-=======
-          <p className="wf__detail">
-            {waiting.pending_approval.tool_name} {JSON.stringify(waiting.pending_approval.arguments)}
-          </p>
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
           <div className="wf__actions">
             <button type="button" onClick={onApprove}>
               Approve

@@ -2,10 +2,7 @@
 
 from __future__ import annotations
 
-<<<<<<< HEAD
 from datetime import datetime
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 from typing import Any
 
 from app.database.postgres import PostgresManager
@@ -16,7 +13,6 @@ class ConversationManager:
     def __init__(self, db: PostgresManager):
         self._db = db
 
-<<<<<<< HEAD
     def add_message(
         self,
         conversation_id: str,
@@ -31,10 +27,6 @@ class ConversationManager:
         Phase 8: `submitted_at` is when the user sent it (not when ALFRED answered); `model` is the model that
         handled it. Both are optional, so existing callers and stored rows are unaffected.
         """
-=======
-    def add_message(self, conversation_id: str, role: str, content: str) -> None:
-        """Append a message, creating the conversation on first use (one transaction)."""
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
         if role not in ("user", "assistant") or not content or not content.strip():
             return
         with self._db.transaction() as conn:
@@ -48,7 +40,6 @@ class ConversationManager:
                 (content.strip()[:80], conversation_id),
             )
             conn.execute(
-<<<<<<< HEAD
                 "INSERT INTO messages (conversation_id, role, content, submitted_at, model) VALUES (%s, %s, %s, %s, %s)",
                 (conversation_id, role, content, submitted_at, (model or None) and model[:100]),
             )
@@ -58,17 +49,6 @@ class ConversationManager:
         with self._db.connection() as conn:
             rows = conn.execute(
                 "SELECT id, role, content, created_at, submitted_at, model FROM messages WHERE conversation_id = %s "
-=======
-                "INSERT INTO messages (conversation_id, role, content) VALUES (%s, %s, %s)",
-                (conversation_id, role, content),
-            )
-
-    def messages(self, conversation_id: str, *, limit: int = 200) -> list[dict[str, Any]]:
-        """The most recent `limit` messages, oldest first."""
-        with self._db.connection() as conn:
-            rows = conn.execute(
-                "SELECT id, role, content, created_at FROM messages WHERE conversation_id = %s "
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
                 "ORDER BY id DESC LIMIT %s",
                 (conversation_id, limit),
             ).fetchall()

@@ -16,16 +16,10 @@ function findOpen(events: ActivityEvent[], name: string | undefined, statuses: A
  * event comes from a trace step the orchestrator emitted (tool selection, confirmation,
  * result, memory notes, errors). The backend does not report durations, so none are shown.
  */
-<<<<<<< HEAD
 export function applyTrace(previous: ActivityEvent[], steps: TraceStep[], idPrefix: string, at?: string): ActivityEvent[] {
   const events = previous.map((e) => ({ ...e }));
   // `at` is when this page received the steps (the backend does not timestamp them); omitted keeps events unchanged.
   const add = (event: Omit<ActivityEvent, "id">) => events.push({ ...event, ...(at ? { at } : {}), id: `${idPrefix}-${events.length}` });
-=======
-export function applyTrace(previous: ActivityEvent[], steps: TraceStep[], idPrefix: string): ActivityEvent[] {
-  const events = previous.map((e) => ({ ...e }));
-  const add = (event: Omit<ActivityEvent, "id">) => events.push({ ...event, id: `${idPrefix}-${events.length}` });
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
   for (const { stage, detail, duration_ms } of steps) {
     const name = toolName(detail);
@@ -74,12 +68,9 @@ export function applyTrace(previous: ActivityEvent[], steps: TraceStep[], idPref
       case "computer_cancelled": // Phase 7: the user cancelled computer actions in progress
         add({ name: "computer", kind: "tool", status: "failed", detail });
         break;
-<<<<<<< HEAD
       case "scheduled": // a reminder or task was saved: the sentence ALFRED says for it
         add({ name: "Scheduled", kind: "schedule", status: "completed", detail });
         break;
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
       case "memory_retrieved":
       case "memory_restored":
       case "memory_saved":
@@ -107,7 +98,6 @@ export function formatDuration(ms: number): string {
   if (seconds < 60) return `${seconds}s`;
   return `${Math.floor(seconds / 60)}m ${String(seconds % 60).padStart(2, "0")}s`;
 }
-<<<<<<< HEAD
 
 // ---- presentation helpers (Activity panel) ---------------------------------------------------------------------
 
@@ -172,5 +162,3 @@ export function summarizeGroup(group: Pick<ActivityGroup, "events" | "durationMs
   if (group.open > 0) parts.push(`${group.open} in progress`);
   return parts.join(" · ");
 }
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc

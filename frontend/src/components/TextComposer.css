@@ -2,11 +2,7 @@
   position: absolute;
   z-index: 4;
   left: 50%;
-<<<<<<< HEAD
   bottom: calc(var(--alfred-space-3) + 52px + var(--alfred-space-2) + 1px + env(safe-area-inset-bottom, 0px));
-=======
-  bottom: calc(var(--alfred-space-3) + 52px + var(--alfred-space-2) + env(safe-area-inset-bottom, 0px));
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   width: min(520px, calc(100% - 2 * var(--alfred-space-3)));
   display: flex;
   gap: var(--alfred-space-2);

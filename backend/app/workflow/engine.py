@@ -49,10 +49,7 @@ from app.workflow.models import (
     Plan,
     TaskStatus,
     Workflow,
-<<<<<<< HEAD
     WorkflowOrigin,
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     WorkflowStatus,
     WorkflowTask,
 )
@@ -62,14 +59,9 @@ from app.workflow.validation import blocked_by, leaf_tasks, ready_tasks, validat
 
 logger = logging.getLogger("alfred.workflow")
 
-<<<<<<< HEAD
 #: Tools a workflow task may never use (a workflow cannot launch or steer workflows, nor schedule proactive
 #: tasks -- Phase 8 -- so no run can ever create further unattended runs).
 EXCLUDED_TASK_TOOLS = frozenset({"workflow", "proactive"})
-=======
-#: Tools a workflow task may never use (a workflow cannot launch or steer workflows).
-EXCLUDED_TASK_TOOLS = frozenset({"workflow"})
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 MAX_RESULT_CHARS = 6000
 MAX_FINAL_RESULT_CHARS = 8000
 
@@ -166,11 +158,7 @@ class WorkflowEngine:
         self._store = store
         self.config = config or EngineConfig()
         self._planner = planner or WorkflowPlanner(llm, tools, max_tasks=self.config.max_tasks)
-<<<<<<< HEAD
         self._task_tools: dict[frozenset[str], ToolRegistry] = {}
-=======
-        self._task_tools: ToolRegistry | None = None
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
         self._live: dict[str, Workflow] = {}
         self._runs: dict[str, asyncio.Task] = {}
         self._cancelled: set[str] = set()
@@ -178,25 +166,18 @@ class WorkflowEngine:
 
     # ================================================================ creation
     async def create(
-<<<<<<< HEAD
         self,
         request: str,
         *,
         conversation_id: str | None = None,
         images: list[ImagePart] | None = None,
         origin: WorkflowOrigin | None = None,
-=======
-        self, request: str, *, conversation_id: str | None = None, images: list[ImagePart] | None = None
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     ) -> Workflow:
         """Plan `request` with the LLM, validate the plan and persist a READY workflow.
 
         Phase 6: with `images`, the model first writes an account of them; the planner sees it, and it becomes an
         already-completed first task every planned task depends on (see `app/vision/workflow.py`).
-<<<<<<< HEAD
         Phase 8: `origin` marks a workflow started by a proactive task; its excluded tools are never planned or offered.
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
         """
         request = " ".join((request or "").split())
         if not request:
@@ -204,17 +185,11 @@ class WorkflowEngine:
         images = [image for image in images or [] if image.data]
         if images and self.config.max_tasks < 2:
             raise WorkflowError("A workflow with images needs MAX_WORKFLOW_TASKS of at least 2.")
-<<<<<<< HEAD
         workflow = Workflow(request=request, conversation_id=conversation_id, origin=origin)
         workflow.record("workflow_created", "Workflow created")
         self._record_origin(workflow)
         await self._store.save(workflow)
         excluded = set(EXCLUDED_TASK_TOOLS) | self._origin_excluded(workflow)
-=======
-        workflow = Workflow(request=request, conversation_id=conversation_id)
-        workflow.record("workflow_created", "Workflow created")
-        await self._store.save(workflow)
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
         workflow.transition(WorkflowStatus.PLANNING)
         await self._store.save(workflow)
         analysis: str | None = None
@@ -224,21 +199,13 @@ class WorkflowEngine:
                 workflow.record("vision_completed", f"Reviewed {plural(len(images), 'attached image')}")
                 plan = await self._planner.plan(
                     request,
-<<<<<<< HEAD
                     exclude_tools=excluded,
-=======
-                    exclude_tools=set(EXCLUDED_TASK_TOOLS),
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
                     context=planning_context(analysis),
                     max_tasks=self.config.max_tasks - 1,
                 )
                 plan = with_visual_task(plan, len(images))
             else:
-<<<<<<< HEAD
                 plan = await self._planner.plan(request, exclude_tools=excluded)
-=======
-                plan = await self._planner.plan(request, exclude_tools=set(EXCLUDED_TASK_TOOLS))
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
         except Exception as exc:  # noqa: BLE001 - never leave a workflow stuck in PLANNING
             workflow.transition(WorkflowStatus.FAILED)
             workflow.failure = str(exc) if isinstance(exc, PlanningError) else "Planning failed."
@@ -247,7 +214,6 @@ class WorkflowEngine:
             raise
         return await self._materialize(workflow, plan, completed={VISUAL_TASK_ID: analysis} if analysis else None)
 
-<<<<<<< HEAD
     async def create_from_plan(
         self, request: str, plan: Plan, *, conversation_id: str | None = None, origin: WorkflowOrigin | None = None
     ) -> Workflow:
@@ -274,15 +240,6 @@ class WorkflowEngine:
     def _origin_excluded(workflow: Workflow) -> frozenset[str]:
         return frozenset(workflow.origin.excluded_tools) if workflow.origin else frozenset()
 
-=======
-    async def create_from_plan(self, request: str, plan: Plan, *, conversation_id: str | None = None) -> Workflow:
-        """Create a workflow from an already-built plan (validated here before anything is stored as READY)."""
-        workflow = Workflow(request=" ".join(request.split()), conversation_id=conversation_id)
-        workflow.record("workflow_created", "Workflow created")
-        workflow.transition(WorkflowStatus.PLANNING)
-        return await self._materialize(workflow, plan)
-
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     async def _materialize(self, workflow: Workflow, plan: Plan, completed: dict[str, str] | None = None) -> Workflow:
         workflow.title = _clip(plan.title, 120) or _clip(workflow.request, 120) or "Workflow"
         workflow.tasks = [
@@ -550,7 +507,6 @@ class WorkflowEngine:
         return " ".join(parts)
 
     # ================================================================ task execution
-<<<<<<< HEAD
     def _task_registry(self, wf: Workflow | None = None) -> ToolRegistry:
         """The tools a task may use; Phase 8: minus the tools the workflow's origin excludes."""
         excluded = EXCLUDED_TASK_TOOLS | (self._origin_excluded(wf) if wf is not None else frozenset())
@@ -568,22 +524,6 @@ class WorkflowEngine:
         return AgentOrchestrator(
             llm,
             self._task_registry(wf),
-=======
-    def _task_registry(self) -> ToolRegistry:
-        if self._task_tools is None:
-            registry = ToolRegistry()
-            for tool in self._tools.list_tools():
-                if tool.name not in EXCLUDED_TASK_TOOLS:
-                    registry.register(tool)
-            self._task_tools = registry
-        return self._task_tools
-
-    def _orchestrator(self, llm: LLMProvider, *, strict: bool = False) -> AgentOrchestrator:
-        """`strict` (Phase 6, workflows built from images): every action above LOW asks for approval."""
-        return AgentOrchestrator(
-            llm,
-            self._task_registry(),
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
             max_iterations=self.config.max_iterations,
             confirm_medium=self.config.confirm_medium or strict,
             default_timezone=self.config.timezone,
@@ -594,14 +534,11 @@ class WorkflowEngine:
     def _from_images(wf: Workflow) -> bool:
         return wf.task(VISUAL_TASK_ID) is not None
 
-<<<<<<< HEAD
     @classmethod
     def _strict(cls, wf: Workflow) -> bool:
         """Every action above LOW asks: workflows built from images (Phase 6) and strict-origin runs (Phase 8)."""
         return cls._from_images(wf) or bool(wf.origin and wf.origin.strict)
 
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     def _prompt(self, wf: Workflow, task: WorkflowTask) -> str:
         lines = [
             "You are carrying out ONE step of a larger plan for the user. Complete only this step, calling tools "
@@ -655,11 +592,7 @@ class WorkflowEngine:
 
             capture = _CapturingLLM(self._llm)
             state = ConversationState(session_id=f"workflow:{wf.id}:{task.id}")
-<<<<<<< HEAD
             orchestrator = self._orchestrator(capture, strict=self._strict(wf), wf=wf)
-=======
-            orchestrator = self._orchestrator(capture, strict=self._from_images(wf))
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
             prompt = self._prompt(wf, task)
             outcome = await self._drive(wf, task, state, capture, lambda: orchestrator.process(state, prompt), deadline)
             if wf.status == WorkflowStatus.CANCELLED:
@@ -789,11 +722,7 @@ class WorkflowEngine:
         await self._store.save(wf)
 
         capture = _CapturingLLM(self._llm)
-<<<<<<< HEAD
         orchestrator = self._orchestrator(capture, strict=self._strict(wf), wf=wf)
-=======
-        orchestrator = self._orchestrator(capture, strict=self._from_images(wf))
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
         state = self._states.pop((wf.id, task.id), None)
         if state is not None and state.pending is not None:
             held = state
@@ -809,11 +738,7 @@ class WorkflowEngine:
         self, wf: Workflow, task: WorkflowTask, approval: PendingApproval, orchestrator: AgentOrchestrator
     ) -> AgentRunResult:
         """After a restart the in-memory conversation is gone: run exactly the approved call, then let the model finish."""
-<<<<<<< HEAD
         result = await self._task_registry(wf).execute(approval.tool_name, approval.arguments)
-=======
-        result = await self._task_registry().execute(approval.tool_name, approval.arguments)
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
         formatted = orchestrator._format_result(approval.tool_name, result)  # noqa: SLF001 - same formatting as the live path
         trace = [TraceStep("tool_result", f"'{approval.tool_name}' completed successfully" if result.success
                            else f"'{approval.tool_name}' failed: {result.error}")]

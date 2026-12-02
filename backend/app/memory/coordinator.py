@@ -85,16 +85,12 @@ class MemoryCoordinator:
                     if restored:
                         state.add_many(restored)
                         ctx.notes.append(("memory_restored", f"Restored {len(restored)} earlier messages"))
-<<<<<<< HEAD
             await self.db.run(
                 lambda: self.conversations.add_message(
                     state.session_id, "user", user_input,
                     submitted_at=getattr(state, "turn_submitted_at", None), model=getattr(state, "turn_model", None),
                 )
             )
-=======
-            await self.db.run(self.conversations.add_message, state.session_id, "user", user_input)
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
             result = await self.db.run(self.retriever.retrieve, user_input)
             ctx.block = self.retriever.format_context(result)
             if not result.empty:
@@ -111,15 +107,11 @@ class MemoryCoordinator:
         """Record the reply and store anything worth remembering. Returns trace notes."""
         notes: list[tuple[str, str]] = []
         try:
-<<<<<<< HEAD
             await self.db.run(
                 lambda: self.conversations.add_message(
                     state.session_id, "assistant", response, model=getattr(state, "turn_model", None)
                 )
             )
-=======
-            await self.db.run(self.conversations.add_message, state.session_id, "assistant", response)
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
             extracted = self._extractor.extract(user_input)
             if self._llm_extractor is not None:
                 extra = await self._llm_extractor.extract(user_input)

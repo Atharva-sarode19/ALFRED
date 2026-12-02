@@ -130,7 +130,6 @@ class WorkflowEvent(BaseModel):
     task_id: str | None = None
 
 
-<<<<<<< HEAD
 class WorkflowOrigin(BaseModel):
     """Phase 8: what started a workflow other than the user in chat, and the permission profile it runs under.
 
@@ -147,19 +146,14 @@ class WorkflowOrigin(BaseModel):
     excluded_tools: list[str] = Field(default_factory=list)
 
 
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 class Workflow(BaseModel):
     id: str = Field(default_factory=new_workflow_id)
     request: str
     title: str = ""
     status: WorkflowStatus = WorkflowStatus.CREATED
     conversation_id: str | None = None
-<<<<<<< HEAD
     #: Phase 8: None for workflows started from chat or the API (unchanged behaviour).
     origin: WorkflowOrigin | None = None
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     tasks: list[WorkflowTask] = Field(default_factory=list)
     events: list[WorkflowEvent] = Field(default_factory=list)
     failure: str | None = None

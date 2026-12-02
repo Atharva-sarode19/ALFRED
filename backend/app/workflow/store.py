@@ -14,11 +14,7 @@ from typing import Any, Protocol
 from psycopg.types.json import Jsonb
 
 from app.database.postgres import PostgresManager
-<<<<<<< HEAD
 from app.workflow.models import PendingApproval, Workflow, WorkflowEvent, WorkflowOrigin, WorkflowStatus, WorkflowTask
-=======
-from app.workflow.models import PendingApproval, Workflow, WorkflowEvent, WorkflowStatus, WorkflowTask
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
 
 class WorkflowStore(Protocol):
@@ -58,11 +54,7 @@ class InMemoryWorkflowStore:
 
 
 _WORKFLOW_COLUMNS = (
-<<<<<<< HEAD
     "id, conversation_id, title, request, status, failure, summary, result, created_at, updated_at, completed_at, origin"
-=======
-    "id, conversation_id, title, request, status, failure, summary, result, created_at, updated_at, completed_at"
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 )
 
 
@@ -87,15 +79,9 @@ class PostgresWorkflowStore:
             conn.execute(
                 """
                 INSERT INTO workflows (id, conversation_id, title, request, status, failure, summary, result,
-<<<<<<< HEAD
                                        created_at, updated_at, completed_at, origin)
                 VALUES (%(id)s, %(conversation_id)s, %(title)s, %(request)s, %(status)s, %(failure)s,
                         %(summary)s, %(result)s, %(created_at)s, %(updated_at)s, %(completed_at)s, %(origin)s)
-=======
-                                       created_at, updated_at, completed_at)
-                VALUES (%(id)s, %(conversation_id)s, %(title)s, %(request)s, %(status)s, %(failure)s,
-                        %(summary)s, %(result)s, %(created_at)s, %(updated_at)s, %(completed_at)s)
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
                 ON CONFLICT (id) DO UPDATE SET
                     title = EXCLUDED.title, status = EXCLUDED.status, failure = EXCLUDED.failure,
                     summary = EXCLUDED.summary, result = EXCLUDED.result,
@@ -105,10 +91,7 @@ class PostgresWorkflowStore:
                     "id": wf.id, "conversation_id": wf.conversation_id, "title": wf.title, "request": wf.request,
                     "status": wf.status.value, "failure": wf.failure, "summary": wf.summary, "result": wf.result,
                     "created_at": wf.created_at, "updated_at": wf.updated_at, "completed_at": wf.completed_at,
-<<<<<<< HEAD
                     "origin": Jsonb(wf.origin.model_dump(mode="json")) if wf.origin else None,
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
                 },
             )
             for position, task in enumerate(wf.tasks):
@@ -202,10 +185,7 @@ class PostgresWorkflowStore:
                 id=r["id"], conversation_id=r["conversation_id"], title=r["title"], request=r["request"],
                 status=WorkflowStatus(r["status"]), failure=r["failure"], summary=r["summary"], result=r["result"],
                 created_at=r["created_at"], updated_at=r["updated_at"], completed_at=r["completed_at"],
-<<<<<<< HEAD
                 origin=WorkflowOrigin.model_validate(r["origin"]) if r.get("origin") else None,
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
                 tasks=tasks_by[r["id"]], events=events_by[r["id"]],
             )
             for r in rows

@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { LedgerEntry, LedgerImage } from "../types";
 import ReactMarkdown from "react-markdown";
@@ -12,21 +11,12 @@ import {
   groupLedgerByDay,
   isLongEntry,
 } from "../utils/history";
-=======
-import { useState } from "react";
-import type { LedgerEntry, LedgerImage } from "../types";
-import ReactMarkdown from "react-markdown";
-import { ImageViewer } from "./ImageViewer";
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 import "./ConversationLedger.css";
 
 interface ConversationLedgerProps {
   entries: LedgerEntry[];
-<<<<<<< HEAD
   /** ALFRED is working on the newest message: a quiet placeholder shows where the answer will appear. */
   busy?: boolean;
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 }
 
 const ROLE_LABEL: Record<LedgerEntry["role"], string> = {
@@ -35,7 +25,6 @@ const ROLE_LABEL: Record<LedgerEntry["role"], string> = {
   system: "Note",
 };
 
-<<<<<<< HEAD
 /** The message text; a long one is folded behind "Show more" so it cannot push the rest of the History away. */
 function EntryText({ text }: { text: string }) {
   const [expanded, setExpanded] = useState(false);
@@ -91,21 +80,10 @@ export function ConversationLedger({ entries, busy = false }: ConversationLedger
           <p className="ledger__empty-title">Nothing said yet</p>
           <p className="ledger__empty-hint">Press the dial and ask ALFRED something. The conversation appears here.</p>
         </div>
-=======
-export function ConversationLedger({ entries }: ConversationLedgerProps) {
-  // Phase 6: the image opened from a thumbnail, if any.
-  const [viewing, setViewing] = useState<LedgerImage | null>(null);
-
-  if (entries.length === 0) {
-    return (
-      <div className="ledger ledger--empty">
-        <p>Nothing said yet. Press the dial and ask ALFRED something.</p>
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
       </div>
     );
   }
 
-<<<<<<< HEAD
   const started = summary?.startedAt ? formatSubmittedAt(summary.startedAt) : null;
 
   return (
@@ -199,38 +177,5 @@ export function ConversationLedger({ entries }: ConversationLedgerProps) {
       </ol>
       {viewing && <ImageViewer image={viewing} onClose={() => setViewing(null)} />}
     </div>
-=======
-  return (
-    <ol className="ledger">
-      {entries.map((entry, index) => (
-        <li key={entry.id} className={`ledger__entry ledger__entry--${entry.role}`}>
-          <span className="ledger__index">{String(index + 1).padStart(3, "0")}</span>
-          <div className="ledger__body">
-            <span className="ledger__role">{ROLE_LABEL[entry.role]}</span>
-            {entry.images && entry.images.length > 0 && (
-              <div className="ledger__images">
-                {entry.images.map((image, i) => (
-                  <button
-                    key={`${entry.id}-${i}`}
-                    type="button"
-                    className="ledger__image"
-                    onClick={() => setViewing(image)}
-                    aria-label={`View ${image.name}`}
-                    title={image.name}
-                  >
-                    <img src={image.url} alt={image.name} />
-                  </button>
-                ))}
-              </div>
-            )}
-            <div className="ledger__text">
-              <ReactMarkdown>{entry.text}</ReactMarkdown>
-            </div>
-          </div>
-        </li>
-      ))}
-      {viewing && <ImageViewer image={viewing} onClose={() => setViewing(null)} />}
-    </ol>
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   );
 }

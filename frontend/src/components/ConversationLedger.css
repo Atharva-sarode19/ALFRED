@@ -4,7 +4,6 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-<<<<<<< HEAD
   gap: var(--alfred-space-1);
   overflow-y: auto;
   flex: 1 1 auto;
@@ -89,24 +88,11 @@
   padding-bottom: var(--alfred-space-1);
   border-bottom: 1px solid var(--alfred-hairline);
 }
-=======
-  gap: var(--alfred-space-3);
-  overflow-y: auto;
-  max-height: 100%;
-}
-
-.ledger--empty {
-  color: var(--alfred-ink-faint);
-  font-size: 0.9rem;
-  max-width: var(--alfred-max-line);
-}
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
 .ledger__entry {
   display: grid;
   grid-template-columns: 2.4em 1fr;
   gap: var(--alfred-space-2);
-<<<<<<< HEAD
   padding: var(--alfred-space-2) var(--alfred-space-2) var(--alfred-space-2) 0;
   border-radius: var(--alfred-radius-sm);
   transition: background-color 0.2s ease;
@@ -179,29 +165,12 @@
   .ledger__index {
     display: none;
   }
-=======
-}
-
-.ledger__index {
-  font-family: var(--alfred-font-ui);
-  font-size: 0.72rem;
-  color: var(--alfred-ink-faint);
-  padding-top: 3px;
-}
-
-.ledger__body {
-  border-left: 1px solid var(--alfred-hairline);
-  padding-left: var(--alfred-space-2);
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 }
 
 .ledger__role {
   display: block;
   font-size: 0.72rem;
-<<<<<<< HEAD
   letter-spacing: 0.04em;
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   color: var(--alfred-brass);
 }
 
@@ -209,7 +178,6 @@
   color: var(--alfred-verdigris);
 }
 
-<<<<<<< HEAD
 /* Phase 8: submission time (and model) of a user message. */
 .ledger__meta {
   color: var(--alfred-ink-faint);
@@ -219,23 +187,15 @@
   cursor: default;
 }
 
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 .ledger__entry--system .ledger__role {
   color: var(--alfred-error);
 }
 
 .ledger__text {
-<<<<<<< HEAD
   margin: 4px 0 0;
   max-width: var(--alfred-max-line);
   line-height: 1.6;
   overflow-wrap: anywhere;
-=======
-  margin: 2px 0 0;
-  max-width: var(--alfred-max-line);
-  line-height: 1.5;
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 }
 
 .ledger__text > :first-child {
@@ -283,7 +243,6 @@
   height: 100%;
   object-fit: cover;
 }
-<<<<<<< HEAD
 
 /* A long message is folded; the fold fades out instead of cutting a line in half. */
 .ledger__text--clamped {
@@ -345,5 +304,3 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc

@@ -1,10 +1,6 @@
 .activity {
   position: absolute;
-<<<<<<< HEAD
   z-index: 6;
-=======
-  z-index: 4;
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   left: 50%;
   bottom: calc(var(--alfred-space-3) + 52px + var(--alfred-space-2) + env(safe-area-inset-bottom, 0px));
   width: min(440px, calc(100% - 2 * var(--alfred-space-3)));
@@ -19,7 +15,6 @@
   visibility: hidden;
   transition: opacity 0.22s ease, transform 0.22s ease, visibility 0s linear 0.22s;
 }
-<<<<<<< HEAD
 .activity{left:50%;top:50%;bottom:auto;width:min(920px,calc(100% - 40px));height:min(600px,calc(100% - 132px));max-height:none;overflow:hidden;transform:translate(-50%,-48%);box-shadow:0 24px 80px #0009}
 .activity--open{transform:translate(-50%,-50%)}
 .activity__header{height:48px;flex:none;padding:0 20px;background:#0a0a0a}
@@ -29,8 +24,6 @@
 .activity__rail-label{display:flex;justify-content:space-between;padding:6px 8px;color:#777;font:500 10px/14px ui-monospace,monospace;letter-spacing:.08em}
 .activity__list{padding:0;gap:4px}.activity__run-wrap{list-style:none}.activity__run{width:100%;display:flex;align-items:flex-start;gap:10px;padding:12px;text-align:left;border:1px solid transparent;border-radius:6px;background:#0a0a0a;color:#e5e2e1;cursor:pointer}.activity__run:hover{background:#1c1b1b;border-color:#262626}.activity__run--selected{background:#262626;border-color:#96999c}.activity__run-mark{flex:none;width:7px;height:7px;margin-top:5px;border:1px solid #96999c;border-radius:50%}.activity__run-mark--running{background:#e5e2e1;border-color:#e5e2e1;animation:activity-pulse 1.4s ease-in-out infinite}.activity__run-mark--failed{background:#aaa}.activity__run-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}.activity__run-copy strong,.activity__run-copy>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.activity__run-copy strong{font:500 13px/18px system-ui,sans-serif}.activity__run-copy>span{color:#aaa;font:12px/18px system-ui,sans-serif}.activity__run-meta{display:flex;flex:none;max-width:45%;flex-direction:column;align-items:flex-end;gap:5px;color:#888;font:500 10px/14px ui-monospace,monospace;text-align:right}.activity__run-meta span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .activity__detail{display:flex;flex-direction:column;min-width:0;min-height:0;padding:22px 24px;overflow:auto}.activity__detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:16px;border-bottom:1px solid #262626}.activity__detail-head h3{margin:0;font:600 20px/28px system-ui,sans-serif}.activity__detail-head p{margin:5px 0 0;color:#888;font:500 10px/14px ui-monospace,monospace}.activity__detail-status{padding:4px 8px;border:1px solid #262626;border-radius:99px;color:#aaa;font:500 10px/14px ui-monospace,monospace;text-transform:uppercase}.activity__detail-status.is-running{border-color:#96999c;color:#eee}.activity__detail-status.is-failed{color:#ccc}.activity__trace{list-style:none;display:flex;flex-direction:column;gap:4px;overflow:auto;margin:16px 0 0;padding:0}.activity__extras{flex:none;max-height:35%;overflow:auto;border-top:1px solid #262626}.activity__legacy-source{display:none}
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 .activity--open {
   opacity: 1;
   transform: translate(-50%, 0);
@@ -73,22 +66,15 @@
 .activity__list {
   list-style: none;
   margin: 0;
-<<<<<<< HEAD
   padding: var(--alfred-space-2) var(--alfred-space-3) var(--alfred-space-3);
-=======
-  padding: var(--alfred-space-2) var(--alfred-space-3);
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   display: flex;
   flex-direction: column;
   gap: var(--alfred-space-3);
   overflow-y: auto;
-<<<<<<< HEAD
   overscroll-behavior: contain;
   scroll-behavior: smooth;
   scrollbar-width: thin;
   scrollbar-color: var(--alfred-hairline) transparent;
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   min-height: 0;
 }
 
@@ -96,7 +82,6 @@
   display: flex;
   gap: var(--alfred-space-3);
   align-items: flex-start;
-<<<<<<< HEAD
   padding: 6px var(--alfred-space-2);
   margin: 0 calc(-1 * var(--alfred-space-2));
   border-radius: var(--alfred-radius-sm);
@@ -111,8 +96,6 @@
     opacity: 0;
     transform: translateY(3px);
   }
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 }
 
 .activity__mark {
@@ -165,7 +148,6 @@
 }
 .activity__status {
   flex: none;
-<<<<<<< HEAD
   font-size: 10px;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -302,19 +284,6 @@
   border-radius: var(--alfred-radius-sm);
   background: var(--alfred-surface-raised);
   animation: activity-pulse 1.4s ease-in-out infinite;
-=======
-  color: var(--alfred-ink-faint);
-}
-.activity__detail {
-  margin: 2px 0 0;
-  font-size: 11px;
-  color: var(--alfred-ink-faint);
-  word-break: break-word;
-}
-.activity__empty {
-  font-size: 12px;
-  color: var(--alfred-ink-faint);
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 }
 
 .activity__actions {
@@ -342,7 +311,6 @@
 .activity__duration {
   font-variant-numeric: tabular-nums;
 }
-<<<<<<< HEAD
 .activity__item--failed .activity__name {
   color: var(--alfred-ink);
 }
@@ -364,8 +332,6 @@
 .activity{top:auto;bottom:calc(var(--alfred-space-3) + 52px + var(--alfred-space-2) + 1px + env(safe-area-inset-bottom,0px));height:min(600px,calc(100% - 120px));transform:translate(-50%,8px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
 .activity--open{transform:translate(-50%,0);opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,visibility 0s}
 @media(max-width:680px){.activity{height:min(600px,calc(100% - 120px))}}
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
 .activity__workflows {
   flex: 0 1 auto;
@@ -373,7 +339,6 @@
   overflow-y: auto;
   min-height: 0;
 }
-<<<<<<< HEAD
 /* Phase 8: notifications above the workflows; capped so the activity list keeps its room. */
 .activity__notifications {
   flex: 0 1 auto;
@@ -423,9 +388,3 @@
     max-height: calc(100% - 96px);
   }
 }
-=======
-.activity__workflow-error {
-  padding: 0 var(--alfred-space-3) var(--alfred-space-2);
-  color: var(--alfred-error);
-}
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc

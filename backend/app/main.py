@@ -18,18 +18,11 @@ from contextlib import asynccontextmanager
 
 from app.api.chat import router as chat_router
 from app.api.computer import router as computer_router
-<<<<<<< HEAD
 from app.api.deps import close_computer, get_memory, get_tool_registry, start_proactive, stop_proactive
 from app.api.files import router as files_router
 from app.api.images import router as images_router
 from app.api.memory import router as memory_router
 from app.api.proactive import router as proactive_router
-=======
-from app.api.deps import close_computer, get_memory, get_tool_registry
-from app.api.files import router as files_router
-from app.api.images import router as images_router
-from app.api.memory import router as memory_router
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 from app.api.reminders import router as reminders_router
 from app.api.voice import router as voice_router
 from app.api.workflows import router as workflows_router
@@ -61,16 +54,12 @@ async def lifespan(_: FastAPI):
             logger.warning("Persistent memory unavailable at startup; will retry on use: %s", exc)
         except Exception:  # noqa: BLE001
             logger.exception("Persistent memory setup failed; continuing without it")
-<<<<<<< HEAD
     try:
         await start_proactive()  # Phase 8: the scheduler; a no-op without PostgreSQL or with PROACTIVE_ENABLED=false
     except Exception:  # noqa: BLE001 - proactive tasks must never stop ALFRED starting
         logger.exception("Proactive scheduler could not start; continuing without it")
     yield
     await stop_proactive()
-=======
-    yield
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     await close_computer()  # Phase 7: closes the controlled browser, if one was started
     if memory is not None:
         memory.db.close()
@@ -106,10 +95,7 @@ app.include_router(memory_router)
 app.include_router(workflows_router)
 app.include_router(images_router)
 app.include_router(computer_router)
-<<<<<<< HEAD
 app.include_router(proactive_router)
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
 
 @app.get("/api/health")

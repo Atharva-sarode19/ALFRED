@@ -16,21 +16,16 @@ export interface TraceStep {
 
 export interface PendingConfirmation {
   tool_name: string;
-<<<<<<< HEAD
   /**
    * The call's raw arguments, as the server sends them. Internal data: never render or log it for the user (the
    * server holds the exact call and runs only that one; the client only answers yes or no, naming `call_id`).
    */
   arguments?: Record<string, unknown>;
-=======
-  arguments: Record<string, unknown>;
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   call_id: string;
   /** Speakable summary of the action, e.g. "I can save that note". */
   description?: string;
 }
 
-<<<<<<< HEAD
 /** A reminder or scheduled task the backend has just saved, with the sentence ALFRED says for it. */
 export interface ScheduledConfirmation {
   /** Stable per stored item ("reminder:42"): each key is spoken at most once. */
@@ -41,14 +36,11 @@ export interface ScheduledConfirmation {
   when?: string | null;
 }
 
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 export interface ChatResponse {
   session_id: string;
   response: string;
   trace: TraceStep[];
   pending_confirmation: PendingConfirmation | null;
-<<<<<<< HEAD
   /** Reminders and scheduled tasks saved during this turn (absent on older servers). */
   scheduled?: ScheduledConfirmation[];
   iterations_used: number;
@@ -56,9 +48,6 @@ export interface ChatResponse {
   model?: string | null;
   /** Phase 8: the submission time the server recorded for the user's message (ISO 8601). */
   submitted_at?: string | null;
-=======
-  iterations_used: number;
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 }
 
 export type LedgerRole = "user" | "alfred" | "system";
@@ -75,13 +64,10 @@ export interface LedgerEntry {
   text: string;
   /** Phase 6: images the user attached to this message. */
   images?: LedgerImage[];
-<<<<<<< HEAD
   /** Phase 8: when the user submitted this message (ISO 8601, UTC). Never the time ALFRED answered. */
   at?: string;
   /** Phase 8: the model that handled this message, once the server has reported it. */
   model?: string;
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 }
 
 export interface FileInfo {
@@ -108,25 +94,16 @@ export type ActivityApproval = "required" | "approved" | "declined";
 /** One row in the Agent Activity panel, derived only from real backend trace steps. */
 export interface ActivityEvent {
   id: string;
-<<<<<<< HEAD
   /** Tool name for tool events, or a short label for memory/error/vision/schedule events. */
   name: string;
   kind: "tool" | "memory" | "error" | "vision" | "schedule";
-=======
-  /** Tool name for tool events, or a short label for memory/error/vision events. */
-  name: string;
-  kind: "tool" | "memory" | "error" | "vision";
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   status: ActivityStatus;
   approval?: ActivityApproval;
   detail?: string;
   /** Measured tool execution time (backend), when reported. */
   durationMs?: number;
-<<<<<<< HEAD
   /** When this page first saw the step (ISO 8601); the backend does not timestamp trace steps. */
   at?: string;
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 }
 
 export interface MemoryStatus {
@@ -200,7 +177,6 @@ export interface Workflow {
   result: string | null;
   created_at: string;
   updated_at: string;
-<<<<<<< HEAD
   completed_at?: string | null;
   total_tasks: number;
   completed_tasks: number;
@@ -368,10 +344,6 @@ export interface ProactiveTaskBody {
   enabled?: boolean;
   max_runs?: number | null;
   cooldown_minutes?: number;
-=======
-  total_tasks: number;
-  completed_tasks: number;
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 }
 
 // ---- Phase 6: images ---------------------------------------------------------------------

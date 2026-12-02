@@ -27,11 +27,7 @@ from tenacity import (
     wait_exponential,
 )
 
-<<<<<<< HEAD
 from app.config.settings import ConfigurationError, Settings, get_settings
-=======
-from app.config.settings import Settings, get_settings
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 from app.services.llm import (
     GenerationResult,
     LLMAuthenticationError,
@@ -72,7 +68,6 @@ class GeminiProvider(LLMProvider):
         # Allow dependency injection of a pre-built client for testing.
         self._client = client
 
-<<<<<<< HEAD
     @property
     def model_name(self) -> str | None:
         """Phase 8: the configured model, recorded with each message in the History; None when not configured."""
@@ -81,8 +76,6 @@ class GeminiProvider(LLMProvider):
         except ConfigurationError:
             return None
 
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     # -- lazy client construction -----------------------------------------
     def _get_client(self):
         if self._client is not None:

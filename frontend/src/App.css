@@ -8,11 +8,8 @@
 }
 
 .app-shell__header {
-<<<<<<< HEAD
   position: relative;
   z-index: 5;
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -28,10 +25,7 @@
 .app-shell__brand span {
   color: var(--alfred-ink-faint);
 }
-<<<<<<< HEAD
 .app-shell__sections{display:flex;align-items:center;justify-content:center;gap:4px}.app-shell__sections button{position:relative;padding:6px 10px;border:1px solid transparent;border-radius:999px;background:transparent;color:#929496;font:500 10px/14px ui-monospace,monospace;cursor:pointer;transition:background-color .15s ease,color .15s ease,border-color .15s ease}.app-shell__sections button:hover,.app-shell__sections button:focus-visible{border-color:var(--alfred-hairline);background:#141414;color:var(--alfred-ink)}.app-shell__sections button:focus-visible{outline:1px solid white;outline-offset:2px}.app-shell__sections button span{position:absolute;top:4px;right:5px;width:5px;height:5px;border-radius:50%;background:#e5e2e1}
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
 .app-shell__meta {
   display: flex;
@@ -82,14 +76,9 @@
   border-radius: 16px 16px 0 0;
   display: flex;
   flex-direction: column;
-<<<<<<< HEAD
   gap: var(--alfred-space-2);
   overflow: hidden; /* every child shrinks or scrolls inside; nothing spills over the control bar */
   padding: var(--alfred-space-2) var(--alfred-space-4) calc(var(--alfred-space-3) + env(safe-area-inset-bottom, 0px));
-=======
-  gap: var(--alfred-space-3);
-  padding: var(--alfred-space-3) var(--alfred-space-4) calc(var(--alfred-space-3) + env(safe-area-inset-bottom, 0px));
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   /* room for the control bar, which floats over the sheet's bottom edge */
   padding-bottom: calc(var(--alfred-space-3) + 64px + env(safe-area-inset-bottom, 0px));
   z-index: 3;
@@ -109,7 +98,6 @@
   z-index: 2;
   background: rgba(0, 0, 0, 0.45);
 }
-<<<<<<< HEAD
 .app-shell__top-panel-host{position:absolute;z-index:4;top:var(--section-top,76px);left:clamp(10px,calc(var(--section-left,720px) - 460px),calc(100% - 930px));width:min(920px,calc(100% - 20px));height:min(600px,calc(100% - var(--section-top,76px) - 120px));pointer-events:none}
 .app-shell__top-panel-host>.workspace--panel,.app-shell__top-panel-host>.proactive--panel,.app-shell__top-panel-host>.notifications-panel{position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0;transform:translateY(-8px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s}
 .app-shell__top-panel-host>.workspace--open,.app-shell__top-panel-host>.proactive--open,.app-shell__top-panel-host>.notifications-panel--open{transform:translateY(0);opacity:1;visibility:visible;pointer-events:auto;transition:opacity .2s ease,transform .2s ease,visibility 0s}
@@ -171,26 +159,6 @@
   .app-shell__sheet {
     height: 78%;
   }
-=======
-
-.app-shell__sheet-close {
-  position: absolute;
-  top: var(--alfred-space-2);
-  right: var(--alfred-space-2);
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  background: var(--alfred-surface-raised);
-  border: 1px solid var(--alfred-hairline);
-  border-radius: var(--alfred-radius-sm);
-  color: var(--alfred-ink);
-  cursor: pointer;
-}
-.app-shell__sheet-close:hover {
-  border-color: var(--alfred-ink-faint);
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 }
 @media (pointer: coarse) {
   .app-shell__sheet-close {
@@ -198,17 +166,8 @@
     height: 44px;
   }
 }
-<<<<<<< HEAD
 @media(max-width:950px){.app-shell__top-panel-host{left:10px}}
 @media(max-width:680px){.app-shell__header{flex-wrap:wrap;gap:6px 12px;padding-left:12px;padding-right:12px}.app-shell__sections{order:3;width:100%;justify-content:center}.app-shell__sections button{padding:6px 9px}.app-shell__meta{margin-left:auto}.app-shell__top-panel-host{height:calc(100% - var(--section-top,96px) - 145px)}}
-=======
-
-.app-shell__sheet-scroll {
-  flex: 1;
-  overflow-y: auto;
-  min-height: 0;
-}
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
 .confirm-card,
 .error-banner {
@@ -244,7 +203,6 @@
   color: var(--alfred-ink);
 }
 
-<<<<<<< HEAD
 .confirm-card__summary {
   margin: 0;
   font-size: 0.8rem;
@@ -257,13 +215,6 @@
 .confirm-card__question {
   margin: var(--alfred-space-1) 0 0;
   color: var(--alfred-ink);
-=======
-.confirm-card__detail {
-  margin: 4px 0 0;
-  font-size: 11px;
-  color: var(--alfred-ink-faint);
-  word-break: break-word;
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 }
 
 /* While a workflow preview is on screen the orb gives up some height so the preview ends above the
@@ -306,13 +257,6 @@
   width: min(360px, 100%);
   flex: none;
 }
-<<<<<<< HEAD
-=======
-.confirm-card__detail {
-  max-height: 4.5em;
-  overflow-y: auto;
-}
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 .app-shell--prompt .app-shell__stage {
   justify-content: flex-start;
   overflow-y: auto; /* very short screens scroll the stage instead of sliding under the bar */
@@ -328,19 +272,12 @@
   .app-shell--prompt .orbital-core {
     --orb-size: 90px;
   }
-<<<<<<< HEAD
   .app-shell--prompt .app-shell__sub-label {
     display: none;
   }
   .app-shell--prompt .confirm-card__summary {
     max-height: 3em;
   }
-=======
-  .app-shell--prompt .app-shell__sub-label,
-  .app-shell--prompt .confirm-card__detail {
-    display: none;
-  }
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   .app-shell--prompt .confirm-card,
   .app-shell--prompt .error-banner {
     padding: var(--alfred-space-2) var(--alfred-space-3);

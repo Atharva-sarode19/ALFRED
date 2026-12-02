@@ -363,7 +363,6 @@ class Settings:
         """Every computer action (except observing) asks first, whatever its risk."""
         return _env_bool("COMPUTER_CONFIRM_ALL_ACTIONS", False)
 
-<<<<<<< HEAD
     # ---- Proactive tasks (Phase 8) ---------------------------------------------
     @property
     def proactive_enabled(self) -> bool:
@@ -409,8 +408,6 @@ class Settings:
     def proactive_max_tasks(self) -> int:
         return _env_int("PROACTIVE_MAX_TASKS", 50)
 
-=======
->>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     # ---- Logging ----------------------------------------------------
     @property
     def log_level(self) -> str:
