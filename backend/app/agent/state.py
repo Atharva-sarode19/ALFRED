@@ -10,7 +10,10 @@ system instruction is always kept separately and re-applied every call).
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+<<<<<<< HEAD
 from datetime import datetime
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 from typing import TYPE_CHECKING
 
 from app.memory.short_term import context_window
@@ -47,10 +50,13 @@ class ConversationState:
     turn_input: str = ""
     # Workspace images: ALFRED asked which image a request meant; the next reply answers it.
     image_choice: "WorkspaceChoice | None" = None
+<<<<<<< HEAD
     # Phase 8 (History): when the user submitted this turn's message and which model handles it; set by the chat
     # endpoint before each turn and recorded with the stored messages.
     turn_submitted_at: datetime | None = None
     turn_model: str | None = None
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
     def add(self, message: Message) -> None:
         self.messages.append(message)

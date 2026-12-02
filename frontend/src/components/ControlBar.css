@@ -56,10 +56,13 @@
 .control-bar__dot--failed {
   background: var(--alfred-error);
 }
+<<<<<<< HEAD
 /* Phase 8: unread proactive notifications */
 .control-bar__dot--notice {
   background: var(--alfred-ink-muted);
 }
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 @keyframes control-bar-pulse {
   50% {
     opacity: 0.25;

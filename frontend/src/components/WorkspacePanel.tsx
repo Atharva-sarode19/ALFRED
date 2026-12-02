@@ -18,8 +18,11 @@ import { ImageViewer } from "./ImageViewer";
 import "./WorkspacePanel.css";
 
 interface WorkspacePanelProps {
+<<<<<<< HEAD
   open?: boolean;
   onClose?: () => void;
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   /** Changes whenever the agent finishes a turn, so the lists reload. */
   refreshKey: number;
   /** Persistent memory status as reported by the backend (null until loaded). */
@@ -46,8 +49,13 @@ function memorySummary(memory: MemoryStatus | null | undefined): string {
   return active === undefined ? "Ready" : `Ready · ${plural(active, "saved item")}`;
 }
 
+<<<<<<< HEAD
 export function WorkspacePanel({ open = false, refreshKey, memory, onAskImage, onClose }: WorkspacePanelProps) {
   const [selected, setSelected] = useState<{ type: "file" | "image" | "reminder"; id: string } | null>(null);
+=======
+export function WorkspacePanel({ refreshKey, memory, onAskImage }: WorkspacePanelProps) {
+  const [open, setOpen] = useState(false);
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   const [files, setFiles] = useState<FileInfo[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [status, setStatus] = useState<string | null>(null);
@@ -170,6 +178,7 @@ export function WorkspacePanel({ open = false, refreshKey, memory, onAskImage, o
 
   const markUnavailable = (id: string) => setUnavailable((prev) => (prev.has(id) ? prev : new Set(prev).add(id)));
 
+<<<<<<< HEAD
   useEffect(() => {
     if (selected?.type === "file" && files.some((file) => file.id === selected.id)) return;
     if (selected?.type === "image" && images.some((image) => image.id === selected.id)) return;
@@ -180,6 +189,8 @@ export function WorkspacePanel({ open = false, refreshKey, memory, onAskImage, o
     setSelected(file ? { type: "file", id: file.id } : image ? { type: "image", id: image.id } : reminder ? { type: "reminder", id: String(reminder.id) } : null);
   }, [files, images, reminders, selected]);
 
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   const handlePick = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -214,6 +225,7 @@ export function WorkspacePanel({ open = false, refreshKey, memory, onAskImage, o
     }
   };
 
+<<<<<<< HEAD
   const selectedFile = selected?.type === "file" ? files.find((file) => file.id === selected.id) : undefined;
   const selectedImage = selected?.type === "image" ? images.find((image) => image.id === selected.id) : undefined;
   const selectedReminder = selected?.type === "reminder" ? reminders.find((reminder) => String(reminder.id) === selected.id) : undefined;
@@ -224,6 +236,28 @@ export function WorkspacePanel({ open = false, refreshKey, memory, onAskImage, o
           <div className="workspace__column">
             <div className="workspace__heading">
               <h2>Files and images</h2>
+=======
+  return (
+    <section className="workspace">
+      <button
+        type="button"
+        className="workspace__toggle"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+      >
+        <span>Workspace</span>
+        <span className="workspace__summary">
+          {plural(files.length, "document")}, {images.length > 0 && `${plural(images.length, "image")}, `}
+          {plural(reminders.length, "reminder")}
+        </span>
+      </button>
+
+      {open && (
+        <div className="workspace__body">
+          <div className="workspace__column">
+            <div className="workspace__heading">
+              <h2>Documents</h2>
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
               <button type="button" onClick={() => inputRef.current?.click()} disabled={busy}>
                 {busy ? "Uploading" : "Upload"}
               </button>
@@ -242,7 +276,11 @@ export function WorkspacePanel({ open = false, refreshKey, memory, onAskImage, o
               <ul className="workspace__list">
                 {files.map((file) => (
                   <li key={file.id}>
+<<<<<<< HEAD
                     <button type="button" className="workspace__select" aria-current={selectedFile?.id === file.id} onClick={() => setSelected({ type: "file", id: file.id })}><span className="workspace__name">{file.name}</span></button>
+=======
+                    <span className="workspace__name">{file.name}</span>
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
                     <span className="workspace__meta">{formatSize(file.size_bytes)}</span>
                     {confirmingId === file.id ? (
                       <span className="workspace__remove-confirm" role="group" aria-label={`Remove ${file.name}?`}>
@@ -294,7 +332,11 @@ export function WorkspacePanel({ open = false, refreshKey, memory, onAskImage, o
                   const url = workspaceImageUrl(image.id);
                   const missing = unavailable.has(image.id);
                   return (
+<<<<<<< HEAD
                     <li key={image.id} className={`${image.selected ? "workspace__image--selected" : ""} ${selectedImage?.id === image.id ? "workspace__item--active" : ""}`}>
+=======
+                    <li key={image.id} className={image.selected ? "workspace__image--selected" : undefined}>
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
                       <button
                         type="button"
                         className="workspace__thumb"
@@ -305,7 +347,11 @@ export function WorkspacePanel({ open = false, refreshKey, memory, onAskImage, o
                         {missing ? <span aria-hidden="true">—</span> : <img src={url} alt="" onError={() => markUnavailable(image.id)} />}
                       </button>
                       <span className="workspace__image-info">
+<<<<<<< HEAD
                         <button type="button" className="workspace__select" aria-current={selectedImage?.id === image.id} onClick={() => setSelected({ type: "image", id: image.id })}><span className="workspace__name">{image.name}</span></button>
+=======
+                        <span className="workspace__name">{image.name}</span>
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
                         <span className="workspace__meta">
                           {missing
                             ? "no longer available"
@@ -362,9 +408,13 @@ export function WorkspacePanel({ open = false, refreshKey, memory, onAskImage, o
             )}
           </div>
 
+<<<<<<< HEAD
           <div className="workspace__column workspace__detail">
             <div className="workspace__heading"><h2>Selected item</h2></div>
             {selectedFile ? <div className="workspace__selected-content"><span className="workspace__file-glyph" aria-hidden="true">DOC</span><h3>{selectedFile.name}</h3><p>{formatSize(selectedFile.size_bytes)} · Added {new Date(selectedFile.uploaded_at).toLocaleString()}</p><p>Ask ALFRED about this document to search its contents.</p></div> : selectedImage ? <div className="workspace__selected-content"><button className="workspace__preview" type="button" onClick={() => !unavailable.has(selectedImage.id) && setViewing({ url: workspaceImageUrl(selectedImage.id), name: selectedImage.name })}><img src={workspaceImageUrl(selectedImage.id)} alt={selectedImage.name} onError={() => markUnavailable(selectedImage.id)} /></button><h3>{selectedImage.name}</h3><p>{selectedImage.source_type} · {selectedImage.width} × {selectedImage.height} · {formatSize(selectedImage.size_bytes)} · {expiryLabel(selectedImage.expires_in_seconds)}</p><div className="workspace__detail-actions"><button type="button" onClick={() => void handleSelectImage(selectedImage)}>{selectedImage.selected ? "Unselect" : "Select"}</button><button type="button" onClick={() => onAskImage?.({ id: selectedImage.id, name: selectedImage.name, url: workspaceImageUrl(selectedImage.id) })}>Ask ALFRED</button></div></div> : selectedReminder ? <div className="workspace__selected-content"><h3>{selectedReminder.title}</h3><p>Due {new Date(selectedReminder.due_utc).toLocaleString()}</p></div> : <p className="workspace__empty">Select a document or image to see its details.</p>}
+=======
+          <div className="workspace__column">
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
             <div className="workspace__heading">
               <h2>Reminders</h2>
             </div>
@@ -373,11 +423,17 @@ export function WorkspacePanel({ open = false, refreshKey, memory, onAskImage, o
             ) : (
               <ul className="workspace__list">
                 {reminders.map((reminder) => (
+<<<<<<< HEAD
                   <li key={reminder.id} className={selected?.type === "reminder" && selected.id === String(reminder.id) ? "workspace__item--active" : undefined}>
                     <button type="button" className="workspace__select" aria-current={selected?.type === "reminder" && selected.id === String(reminder.id)} onClick={() => setSelected({ type: "reminder", id: String(reminder.id) })}>
                     <span className="workspace__name">{reminder.title}</span>
                     <span className="workspace__meta">{new Date(reminder.due_utc).toLocaleString()}</span>
                     </button>
+=======
+                  <li key={reminder.id}>
+                    <span className="workspace__name">{reminder.title}</span>
+                    <span className="workspace__meta">{new Date(reminder.due_utc).toLocaleString()}</span>
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
                   </li>
                 ))}
               </ul>
@@ -391,6 +447,10 @@ export function WorkspacePanel({ open = false, refreshKey, memory, onAskImage, o
 
           {status && <p className="workspace__status">{status}</p>}
         </div>
+<<<<<<< HEAD
+=======
+      )}
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
       {viewing && <ImageViewer image={viewing} onClose={() => setViewing(null)} />}
     </section>
   );

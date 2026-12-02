@@ -64,6 +64,7 @@ describe("durations", () => {
     assert.equal(untimed[0].durationMs, undefined);
   });
 });
+<<<<<<< HEAD
 
 import { formatClock, groupActivity, isLongDetail, summarizeGroup, applyTrace as applyTraceForGrouping } from "../src/utils/activity.ts";
 
@@ -125,3 +126,5 @@ describe("scheduling in Activity", () => {
     assert.equal(ev[1].detail, "Certainly. I've set a reminder for 7 PM to call the doctor.");
   });
 });
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc

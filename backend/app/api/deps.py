@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+<<<<<<< HEAD
 from typing import TYPE_CHECKING
 
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 from app.agent.state import SessionStore
 from app.computer.controller import ComputerController, build_computer_controller
 from app.memory.coordinator import MemoryCoordinator, build_memory_coordinator
@@ -16,10 +19,13 @@ from app.vision.store import ImageStore
 from app.workflow.engine import EngineConfig, WorkflowEngine
 from app.workflow.store import InMemoryWorkflowStore, PostgresWorkflowStore
 
+<<<<<<< HEAD
 if TYPE_CHECKING:  # pragma: no cover
     from app.proactive.scheduler import ProactiveScheduler
     from app.proactive.service import ProactiveService
 
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 _store: SQLiteStore | None = None
 _registry: ToolRegistry | None = None
 _llm: LLMProvider | None = None
@@ -30,9 +36,12 @@ _engine: WorkflowEngine | None = None
 _images: ImageStore | None = None
 _computer: ComputerController | None = None
 _computer_built = False
+<<<<<<< HEAD
 _proactive: "ProactiveService | None" = None
 _proactive_built = False
 _scheduler: "ProactiveScheduler | None" = None
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
 
 def get_store() -> SQLiteStore:
@@ -57,7 +66,10 @@ def get_tool_registry() -> ToolRegistry:
         _registry = build_default_registry(get_settings(), get_store(), get_memory())
         get_workflow_engine()  # registers the `workflow` tool on this registry
         get_computer()  # Phase 7: registers the `computer` tool when COMPUTER_ENABLED=true
+<<<<<<< HEAD
         get_proactive()  # Phase 8: registers the `proactive` tool when PostgreSQL is configured
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     return _registry
 
 
@@ -143,6 +155,7 @@ async def close_computer() -> None:
     """Phase 7: release the controlled browser (if one was started) when the server stops."""
     if _computer is not None:
         await _computer.close()
+<<<<<<< HEAD
 
 
 def get_proactive() -> "ProactiveService | None":
@@ -202,3 +215,5 @@ async def stop_proactive() -> None:
     """Phase 8: stop the scheduler (lifespan shutdown). Unfinished runs are reconciled at the next start."""
     if _scheduler is not None:
         await _scheduler.stop()
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc

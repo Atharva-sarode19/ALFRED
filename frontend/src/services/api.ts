@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import type {
   ChatResponse,
   FileInfo,
@@ -15,6 +16,9 @@ import type {
   Workflow,
   WorkspaceImage,
 } from "../types";
+=======
+import type { ChatResponse, FileInfo, ImageInfo, ImageLimits, MemoryStatus, Reminder, TraceStep, Workflow, WorkspaceImage } from "../types";
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 import { chatRequestBody } from "../utils/images";
 import { stripMarkdown } from "../utils/markdown";
 
@@ -48,12 +52,19 @@ export async function sendChatMessage(
   sessionId: string | null,
   signal?: AbortSignal,
   imageIds: string[] = [],
+<<<<<<< HEAD
   workspaceImageIds: string[] = [],
   /** Phase 8: when the user submitted the message (ISO 8601), recorded in the History. */
   submittedAt?: string
 ): Promise<ChatResponse> {
   const url = `${API_BASE_URL}/api/chat`;
   const body = { ...chatRequestBody(message, sessionId, imageIds, workspaceImageIds), ...(submittedAt ? { submitted_at: submittedAt } : {}) };
+=======
+  workspaceImageIds: string[] = []
+): Promise<ChatResponse> {
+  const url = `${API_BASE_URL}/api/chat`;
+  const body = chatRequestBody(message, sessionId, imageIds, workspaceImageIds);
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   console.info("[ALFRED] /api/chat request URL:", url);
   console.info("[ALFRED] /api/chat request body:", body);
 
@@ -209,12 +220,20 @@ async function requestJson<T>(path: string, init?: RequestInit): Promise<T> {
  * Answer the action the server is waiting on. The server runs (or declines)
  * exactly the call it stored -- the client cannot pre-approve anything.
  */
+<<<<<<< HEAD
 export function confirmAction(sessionId: string, approve: boolean, signal?: AbortSignal, callId?: string): Promise<ChatResponse> {
   return requestJson<ChatResponse>("/api/chat/confirm", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     // `call_id` names the prompt the user actually saw: the server applies the answer only if it is still that one.
     body: JSON.stringify({ session_id: sessionId, approve, ...(callId ? { call_id: callId } : {}) }),
+=======
+export function confirmAction(sessionId: string, approve: boolean, signal?: AbortSignal): Promise<ChatResponse> {
+  return requestJson<ChatResponse>("/api/chat/confirm", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ session_id: sessionId, approve }),
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     signal,
   });
 }
@@ -350,6 +369,7 @@ export async function deleteWorkspaceImage(imageId: string): Promise<void> {
   }
   if (!response.ok) throw new ApiError(await readErrorDetail(response), response.status);
 }
+<<<<<<< HEAD
 
 // ---- Phase 8: proactive tasks and notifications -------------------------------------------
 
@@ -418,3 +438,5 @@ export function acknowledgeNotification(id: number): Promise<{ acknowledged: num
 export function acknowledgeAllNotifications(): Promise<{ acknowledged: number }> {
   return requestJson("/api/proactive/notifications/ack-all", { method: "POST" });
 }
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc

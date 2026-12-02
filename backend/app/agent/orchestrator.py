@@ -124,8 +124,11 @@ class TraceStep:
     detail: str
     #: Measured wall-clock time of the tool run, only set on `tool_result` steps.
     duration_ms: int | None = None
+<<<<<<< HEAD
     #: Structured data for the step; only `scheduled` steps carry any (the spoken confirmation).
     data: dict | None = None
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
 
 @dataclass
@@ -359,9 +362,12 @@ class AgentOrchestrator:
             trace.append(TraceStep("tool_result", f"'{call.name}' failed: {result.error}", duration_ms))
         if result.activity:  # Phase 7: what the action did, e.g. a computer action and its verification
             trace.append(TraceStep("tool_activity", f"'{call.name}' {result.activity}"))
+<<<<<<< HEAD
         if result.success and result.scheduled:
             # Only after the item was saved or scheduled: the browser says this aloud, separately from the reply.
             trace.append(TraceStep("scheduled", str(result.scheduled.get("text", "")), data=result.scheduled))
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
         self._add_tool_message(state, call, self._format_result(call.name, result))
 
     # ---- helpers --------------------------------------------------------

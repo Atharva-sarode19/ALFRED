@@ -10,7 +10,10 @@ exact call the server is holding. It cannot pre-approve anything.
 from __future__ import annotations
 
 import logging
+<<<<<<< HEAD
 from datetime import datetime, timedelta, timezone
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, model_validator
@@ -26,7 +29,10 @@ from app.api.deps import (
     get_workflow_engine,
 )
 from app.api.images import resolve_images, resolve_workspace_images
+<<<<<<< HEAD
 from app.api.schedule_schema import ScheduledConfirmation
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 from app.config.settings import ConfigurationError, get_settings
 from app.memory.coordinator import MemoryCoordinator
 from app.services.llm import LLMProvider
@@ -51,6 +57,7 @@ class ChatRequest(BaseModel):
         max_length=10,
         description="Workspace image ids to ask about. Without them, Workspace images the message refers to are found from its words.",
     )
+<<<<<<< HEAD
     submitted_at: datetime | None = Field(
         default=None,
         description=(
@@ -58,6 +65,8 @@ class ChatRequest(BaseModel):
             "plausible (at most 15 minutes old, at most 2 minutes ahead of the server); otherwise the server's receive time is used."
         ),
     )
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
     @model_validator(mode="after")
     def _has_content(self) -> "ChatRequest":
@@ -70,6 +79,7 @@ class ChatRequest(BaseModel):
 class ConfirmRequest(BaseModel):
     session_id: str
     approve: bool
+<<<<<<< HEAD
     call_id: str | None = Field(
         default=None,
         description=(
@@ -77,6 +87,8 @@ class ConfirmRequest(BaseModel):
             "that call is still the one waiting, so a stale prompt can never approve a different action."
         ),
     )
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
 
 class CancelRequest(BaseModel):
@@ -98,6 +110,7 @@ class ChatResponse(BaseModel):
     response: str
     trace: list[TraceStepResponse]
     pending_confirmation: dict | None = None
+<<<<<<< HEAD
     #: Reminders and scheduled tasks created (and saved) during this turn, in order. Empty when there were none.
     scheduled: list[ScheduledConfirmation] = Field(default_factory=list)
     iterations_used: int
@@ -128,6 +141,9 @@ def model_name(llm: LLMProvider) -> str | None:
     """The configured model of the provider, if it reports one (the provider architecture is unchanged)."""
     name = getattr(llm, "model_name", None)
     return name if isinstance(name, str) and name else None
+=======
+    iterations_used: int
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
 
 def get_orchestrator(
@@ -156,6 +172,7 @@ def get_orchestrator(
     )
 
 
+<<<<<<< HEAD
 def scheduled_confirmations(trace: list[TraceStep]) -> list[ScheduledConfirmation]:
     """The `scheduled` steps of a run, one confirmation per stored item (a repeated key is dropped)."""
     seen: set[str] = set()
@@ -173,15 +190,22 @@ def scheduled_confirmations(trace: list[TraceStep]) -> list[ScheduledConfirmatio
 def _to_response(
     session_id: str, result: AgentRunResult, *, model: str | None = None, submitted_at: datetime | None = None
 ) -> ChatResponse:
+=======
+def _to_response(session_id: str, result: AgentRunResult) -> ChatResponse:
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     return ChatResponse(
         session_id=session_id,
         response=result.response_text,
         trace=[TraceStepResponse(stage=s.stage, detail=s.detail, duration_ms=s.duration_ms) for s in result.trace],
         pending_confirmation=result.pending_confirmation,
+<<<<<<< HEAD
         scheduled=scheduled_confirmations(result.trace),
         iterations_used=result.iterations_used,
         model=model,
         submitted_at=submitted_at,
+=======
+        iterations_used=result.iterations_used,
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     )
 
 
@@ -191,17 +215,24 @@ async def chat(
     orchestrator: AgentOrchestrator = Depends(get_orchestrator),
     sessions: SessionStore = Depends(get_session_store),
     image_store: ImageStore = Depends(get_image_store),
+<<<<<<< HEAD
     llm: LLMProvider = Depends(get_llm_provider),
 ) -> ChatResponse:
     received_at = datetime.now(timezone.utc)
+=======
+) -> ChatResponse:
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     images = resolve_images(request.image_ids, image_store)
     explicit = resolve_workspace_images(request.workspace_image_ids, image_store, attached=images)
     session_id = request.session_id or new_session_id()
     state = sessions.get_or_create(session_id)
+<<<<<<< HEAD
     # Phase 8 (History): recorded with the stored user message by the memory layer.
     state.turn_submitted_at = submission_time(request.submitted_at, received_at)
     state.turn_model = model_name(llm)
     meta = {"model": state.turn_model, "submitted_at": state.turn_submitted_at}
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     # Workspace images the message refers to (typed or spoken) join it like composer images; see app/vision/workspace.py.
     workspace = plan_workspace_turn(
         state,
@@ -213,7 +244,11 @@ async def chat(
         retention_minutes=max(1, round(image_store.retention_seconds / 60)),
     )
     if workspace.reply is not None:
+<<<<<<< HEAD
         return _workspace_reply(session_id, state, workspace, orchestrator).model_copy(update=meta)
+=======
+        return _workspace_reply(session_id, state, workspace, orchestrator)
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     try:
         result = await orchestrator.process(
             state, workspace.message or request.message, images=(images + workspace.attach) or None
@@ -231,7 +266,11 @@ async def chat(
     image_store.consume(request.image_ids)
     if workspace.note:
         result.trace.insert(1, TraceStep(workspace.stage, workspace.note))
+<<<<<<< HEAD
     return _to_response(session_id, result, **meta)
+=======
+    return _to_response(session_id, result)
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
 
 def _workspace_reply(
@@ -257,9 +296,12 @@ async def confirm(
     state = sessions.get(request.session_id)
     if state is None:
         raise HTTPException(status_code=404, detail="Unknown session.")
+<<<<<<< HEAD
     if request.call_id is not None and state.pending is not None and state.pending.call.id != request.call_id:
         # The prompt the user answered is not the one waiting now: run nothing and keep the real one pending.
         raise HTTPException(status_code=409, detail="That is no longer the action waiting for your answer.")
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     try:
         result = await orchestrator.resume(state, request.approve)
     except NoPendingActionError as exc:

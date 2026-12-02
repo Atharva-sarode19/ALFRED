@@ -49,6 +49,7 @@ class ToolResult(BaseModel):
     # Phase 7: optional one-line, user-visible summary for the activity trace (for example what a
     # computer action did and whether it was verified). Never shown to the model.
     activity: str | None = None
+<<<<<<< HEAD
     # A spoken confirmation for something this call SAVED or SCHEDULED (see app/scheduling.py). Only ever set on
     # success, after the item was stored; never shown to the model. The browser says it once, by its `key`.
     scheduled: dict[str, Any] | None = None
@@ -56,6 +57,12 @@ class ToolResult(BaseModel):
     @classmethod
     def ok(cls, data: Any, *, untrusted: bool = False, scheduled: dict[str, Any] | None = None) -> "ToolResult":
         return cls(success=True, data=data, error=None, untrusted=untrusted, scheduled=scheduled)
+=======
+
+    @classmethod
+    def ok(cls, data: Any, *, untrusted: bool = False) -> "ToolResult":
+        return cls(success=True, data=data, error=None, untrusted=untrusted)
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
     @classmethod
     def fail(cls, error: str) -> "ToolResult":

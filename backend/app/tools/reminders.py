@@ -9,7 +9,10 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from pydantic import BaseModel, Field, model_validator
 
 from app.database.sqlite_store import SQLiteStore, utc_now_iso
+<<<<<<< HEAD
 from app.scheduling import reminder_confirmation
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 from app.tools.base import BaseTool, PermissionLevel, ToolResult
 
 
@@ -87,10 +90,14 @@ class RemindersInput(BaseModel):
 
 class RemindersTool(BaseTool):
     name = "reminders"
+<<<<<<< HEAD
     description = (
         "Create, list and delete reminders. When a reminder comes due ALFRED shows a notification and says it aloud. "
         "Use it for 'remind me at 9 PM to ...'. Resolve relative times like 'tomorrow 9am' before calling."
     )
+=======
+    description = "Create, list and delete reminders. Resolve relative times like 'tomorrow 9am' before calling."
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     permission_level = PermissionLevel.MEDIUM
     input_model = RemindersInput
 
@@ -126,10 +133,14 @@ class RemindersTool(BaseTool):
                 row = await store.run(
                     store.create_reminder, arguments.title.strip(), due_utc.isoformat(), arguments.notes
                 )
+<<<<<<< HEAD
                 # Saved. The confirmation is spoken in the user's configured timezone, whatever zone the model used.
                 return ToolResult.ok(
                     {"reminder": present_reminder(row, tz_name)}, scheduled=reminder_confirmation(row, self._tz)
                 )
+=======
+                return ToolResult.ok({"reminder": present_reminder(row, tz_name)})
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
             if arguments.action == RemindersAction.LIST:
                 rows = await store.run(store.list_reminders, arguments.scope.value, utc_now_iso())

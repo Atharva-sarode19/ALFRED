@@ -9,7 +9,10 @@ import {
   synthesizeSpeech,
   transcribeAudio,
 } from "../services/api";
+<<<<<<< HEAD
 import { ReminderVoice } from "../audio/reminderVoice";
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 import type { OrbController } from "../orb/orbController";
 import type {
   ActivityEvent,
@@ -18,14 +21,20 @@ import type {
   LedgerEntry,
   LedgerImage,
   PendingConfirmation,
+<<<<<<< HEAD
   ScheduledConfirmation,
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   SentImage,
   TraceStep,
 } from "../types";
 import { applyTrace } from "../utils/activity";
+<<<<<<< HEAD
 import { replyText } from "../utils/permission";
 import { ConfirmationSpeaker, problemNote, replyDuplicatesConfirmation } from "../utils/scheduling";
 import { recordSubmission, submissionTimestamp } from "../utils/history";
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 import { runningAudioContext, startMeter, type LevelMeter } from "../utils/audioLevel";
 import { askedWhichImage, spokenVisualReply, usedWorkspaceImage } from "../utils/images";
 import { useVoiceRecorder } from "./useVoiceRecorder";
@@ -68,13 +77,17 @@ export function useAlfred(controller: OrbController) {
   const pendingRef = useRef<PendingConfirmation | null>(null);
   const finishListeningRef = useRef<() => Promise<void>>(async () => {});
   const recorder = useVoiceRecorder();
+<<<<<<< HEAD
   const stateRef = useRef<AlfredState>(state);
   stateRef.current = state;
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
 
   useEffect(() => {
     pendingRef.current = pendingConfirmation;
   }, [pendingConfirmation]);
 
+<<<<<<< HEAD
   /** Adds an entry and returns its id. `at` (Phase 8): when the user submitted it -- user messages only. */
   const appendLedger = useCallback((role: LedgerEntry["role"], text: string, images?: LedgerImage[], at?: string): string => {
     const id = nextId();
@@ -137,6 +150,10 @@ export function useAlfred(controller: OrbController) {
   /** Say the confirmation of a reminder or task saved outside a chat turn (for example from the Proactive panel). */
   const announceScheduled = useCallback((confirmation: ScheduledConfirmation) => {
     speakerRef.current?.enqueue([confirmation]);
+=======
+  const appendLedger = useCallback((role: LedgerEntry["role"], text: string, images?: LedgerImage[]) => {
+    setLedger((prev) => [...prev, images && images.length > 0 ? { id: nextId(), role, text, images } : { id: nextId(), role, text }]);
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
   }, []);
 
   /** Start a new unit of work; anything still running from before is cancelled. */
@@ -236,17 +253,24 @@ export function useAlfred(controller: OrbController) {
     async (result: ChatResponse, voice: boolean, turn: number, signal: AbortSignal, visual = false) => {
       sessionIdRef.current = result.session_id;
       setTrace(result.trace);
+<<<<<<< HEAD
       const seenAt = new Date().toISOString();
       setActivity((prev) => applyTrace(prev, result.trace, `turn-${turnRef.current}`, seenAt));
+=======
+      setActivity((prev) => applyTrace(prev, result.trace, `turn-${turnRef.current}`));
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
       if (result.trace.some((step) => step.stage === "memory_retrieved")) setRecallKey((key) => key + 1);
       setRefreshKey((key) => key + 1);
 
       setState("executing");
 
+<<<<<<< HEAD
       // Saved reminders and tasks are confirmed aloud on their own channel, once each by key, whatever else this
       // turn did (the item is stored even if a later step failed).
       speakerRef.current?.enqueue(result.scheduled);
 
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
       const agentError = result.trace.find((step) => step.stage === "error");
       if (agentError) {
         setPendingConfirmation(null);
@@ -257,6 +281,7 @@ export function useAlfred(controller: OrbController) {
       }
 
       setPendingConfirmation(result.pending_confirmation);
+<<<<<<< HEAD
       // While a permission prompt is open only sentences are shown and spoken, never serialized tool data.
       const reply = replyText(result.response, result.pending_confirmation);
       appendLedger("alfred", reply);
@@ -268,6 +293,11 @@ export function useAlfred(controller: OrbController) {
       }
       // An answer about an image (a transcription, say) can be long: speak its start; the ledger has it all.
       const spoken = await speak(visual ? spokenVisualReply(reply) : reply, turn, signal);
+=======
+      appendLedger("alfred", result.response);
+      // An answer about an image (a transcription, say) can be long: speak its start; the ledger has it all.
+      const spoken = await speak(visual ? spokenVisualReply(result.response) : result.response, turn, signal);
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
       if (!spoken) return; // cancelled, or speech failed (state already set)
 
       if ((result.pending_confirmation || askedWhichImage(result.trace)) && voice) {
@@ -292,6 +322,7 @@ export function useAlfred(controller: OrbController) {
   );
 
   const runTurn = useCallback(
+<<<<<<< HEAD
     async (
       message: string,
       voice: boolean,
@@ -306,6 +337,13 @@ export function useAlfred(controller: OrbController) {
         const result = await sendChatMessage(message, sessionIdRef.current, signal, imageIds, workspaceImageIds, submittedAt);
         // Phase 8: the History shows the submission time and model the server recorded for this message.
         setLedger((prev) => recordSubmission(prev, entryId, result));
+=======
+    async (message: string, voice: boolean, imageIds: string[] = [], workspaceImageIds: string[] = []) => {
+      const { turn, signal } = beginTurn();
+      setState("thinking");
+      try {
+        const result = await sendChatMessage(message, sessionIdRef.current, signal, imageIds, workspaceImageIds);
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
         if (turn !== turnRef.current) return;
         const visual = imageIds.length > 0 || workspaceImageIds.length > 0 || usedWorkspaceImage(result.trace);
         await handleResult(result, voice, turn, signal, visual);
@@ -320,14 +358,22 @@ export function useAlfred(controller: OrbController) {
   const answerPending = useCallback(
     async (approve: boolean) => {
       const sessionId = sessionIdRef.current;
+<<<<<<< HEAD
       const shown = pendingRef.current;
       if (!sessionId || !shown) return;
+=======
+      if (!sessionId || !pendingRef.current) return;
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
       const { turn, signal } = beginTurn();
       setPendingConfirmation(null);
       setState("thinking");
       try {
+<<<<<<< HEAD
         // The answer names the exact prompt on screen: the server applies it only to that call.
         const result = await confirmAction(sessionId, approve, signal, shown.call_id);
+=======
+        const result = await confirmAction(sessionId, approve, signal);
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
         if (turn !== turnRef.current) return;
         await handleResult(result, false, turn, signal);
       } catch (err) {
@@ -339,7 +385,10 @@ export function useAlfred(controller: OrbController) {
   );
 
   const stopListeningAndSend = useCallback(async () => {
+<<<<<<< HEAD
     const submittedAt = submissionTimestamp(); // the user finished speaking now, not after transcription
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     const blob = await recorder.stop();
     controller.setLevel(0);
     if (!blob) {
@@ -353,8 +402,13 @@ export function useAlfred(controller: OrbController) {
       const text = await transcribeAudio(blob, signal);
       if (turn !== turnRef.current) return;
       console.info("[ALFRED] Sending STT result to /api/chat:", text);
+<<<<<<< HEAD
       const entryId = appendLedger("user", text, undefined, submittedAt);
       await runTurn(text, true, [], [], submittedAt, entryId);
+=======
+      appendLedger("user", text);
+      await runTurn(text, true);
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     } catch (err) {
       if (isAbortError(err) || turn !== turnRef.current) return;
       if (err instanceof ApiError && err.status === 422) {
@@ -401,8 +455,12 @@ export function useAlfred(controller: OrbController) {
       void cancelComputerActions()
         .then((result) => {
           if (!result.cancelled) return;
+<<<<<<< HEAD
           const seenAt = new Date().toISOString();
           setActivity((prev) => applyTrace(prev, result.trace, `cancel-${turnRef.current}`, seenAt));
+=======
+          setActivity((prev) => applyTrace(prev, result.trace, `cancel-${turnRef.current}`));
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
           appendLedger("system", "Cancelled. Computer actions were stopped.");
         })
         .catch(() => {});
@@ -415,9 +473,14 @@ export function useAlfred(controller: OrbController) {
   const sendTextMessage = useCallback(
     async (message: string, images: SentImage[] = []) => {
       if (!message.trim() && images.length === 0) return;
+<<<<<<< HEAD
       const submittedAt = submissionTimestamp();
       const entryId = appendLedger("user", message, images.map(({ previewUrl, name }) => ({ url: previewUrl, name })), submittedAt);
       await runTurn(message, false, images.map((image) => image.id), [], submittedAt, entryId);
+=======
+      appendLedger("user", message, images.map(({ previewUrl, name }) => ({ url: previewUrl, name })));
+      await runTurn(message, false, images.map((image) => image.id));
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     },
     [appendLedger, runTurn]
   );
@@ -425,7 +488,10 @@ export function useAlfred(controller: OrbController) {
   /** The Workspace "Ask" button: ALFRED describes that image; follow-ups (typed or spoken) keep it in view. */
   const askAboutWorkspaceImage = useCallback(
     async (image: { id: string; name: string; url: string }) => {
+<<<<<<< HEAD
       const submittedAt = submissionTimestamp();
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
       let preview: LedgerImage[] | undefined;
       try {
         // A local copy for the history, so the thumbnail survives the image leaving the Workspace.
@@ -434,8 +500,13 @@ export function useAlfred(controller: OrbController) {
       } catch {
         /* the history shows the name instead */
       }
+<<<<<<< HEAD
       const entryId = appendLedger("user", preview ? "" : `(${image.name})`, preview, submittedAt);
       await runTurn("", false, [], [image.id], submittedAt, entryId);
+=======
+      appendLedger("user", preview ? "" : `(${image.name})`, preview);
+      await runTurn("", false, [], [image.id]);
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     },
     [appendLedger, runTurn]
   );
@@ -462,7 +533,10 @@ export function useAlfred(controller: OrbController) {
     cancelInteraction,
     sendTextMessage,
     askAboutWorkspaceImage,
+<<<<<<< HEAD
     announceScheduled,
+=======
+>>>>>>> 0897fff2d16031a981254d21bd3a71ce1a2160cc
     confirmPendingTool,
     declinePendingTool,
     dismissError,
